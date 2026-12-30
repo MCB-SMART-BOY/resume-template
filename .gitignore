@@ -1,20 +1,23 @@
-# Local configuration and private materials
+# Local configuration, private materials and local Typst binaries
 /.env
 /archive/
-
-# Publish only the sanitized Markdown template
-*.md
-!/template.md
-!/README.md
-
-# Generated files
+/.tools/
 /.build/
-/*.pdf
 *.tmp
-
-# Local system files
 .DS_Store
 
-# Publish the shared VS Code preview settings
+# Only the public example and theme are meant for publication
+*.typ
+!/template.typ
+!/resume.typ
+*.md
+!/README.md
+*.pdf
+/*.png
+
 !/.vscode/
 !/.vscode/settings.json
+
+# Cargo build and package outputs
+/target/
+!/tests/layout.typ
