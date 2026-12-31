@@ -1,6 +1,7 @@
 # Local configuration, private materials and local Typst binaries
 /.env
 /archive/
+/personal/
 /.tools/
 /.build/
 *.tmp
@@ -10,6 +11,15 @@
 *.typ
 !/template.typ
 !/resume.typ
+!/content/profile.typ
+!/content/education.typ
+!/content/skills.typ
+!/content/projects.typ
+!/content/awards.typ
+!/theme/styles.typ
+!/theme/components.typ
+!/theme/header.typ
+!/theme/document.typ
 *.md
 !/README.md
 *.pdf

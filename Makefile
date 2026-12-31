@@ -25,4 +25,7 @@ check-tools:
 	cargo xtask tools
 
 clean:
-	rm -f -- "$(BASE).pdf" "$(BASE).png"
+	rm -f -- "$(BASE).png"
+ifneq ($(abspath $(BASE).pdf),$(abspath template.pdf))
+	rm -f -- "$(BASE).pdf"
+endif
