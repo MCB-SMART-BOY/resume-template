@@ -1,4 +1,5 @@
 use crate::{personal, project};
+use resume_bundle::PREVIEW;
 use std::{
     fs, io,
     path::{Path, PathBuf},
@@ -6,7 +7,6 @@ use std::{
 };
 
 const ENTRY: &str = "template.typ";
-const PREVIEW: &str = "assets/resume-preview.png";
 
 #[derive(Debug, PartialEq)]
 pub enum Document {
