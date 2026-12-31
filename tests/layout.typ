@@ -1,4 +1,11 @@
-#import "../resume.typ": resume, section, entry, contact, tags, project, details, skills, awards, brief, tech, result
+#let source = if "use-package" in sys.inputs {
+  sys.inputs.at("resume-template")
+} else {
+  "../resume.typ"
+}
+#import source: (
+  resume, section, entry, contact, tags, project, details, skills, awards, brief, tech, result,
+)
 
 #let last-contact = contact("location", "上海")
 

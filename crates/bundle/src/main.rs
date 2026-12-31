@@ -33,6 +33,8 @@ const FILES: &[&str] = &[
     "assets/fonts/iconfont.ttf",
     "Cargo.toml",
     "Cargo.lock",
+    "build.rs",
+    "src/lib.rs",
     "rust-toolchain.toml",
     ".cargo/config.toml",
     ".gitignore",

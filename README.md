@@ -87,7 +87,7 @@ cargo xtask watch personal/resume.typ
 | `cargo xtask png` | 更新 README 使用的 `assets/resume-preview.png` |
 | `cargo xtask png personal/resume.typ` | 将个人简历第一页导出为 192 DPI 的 `personal/resume.png` |
 | `cargo xtask tools` | 查看实际使用的 Typst 版本 |
-| `cargo xtask test` | 验证个人副本保护、输出路径、示例单页、对齐和长内容分页 |
+| `cargo xtask test` | 验证副本保护、输出路径、示例单页和长内容分页，比对本地与依赖方式生成的 PDF |
 | `cargo xtask check` | 检查 Rust 格式、运行 Clippy 和上述测试，保留现有 PDF 和预览图 |
 | `cargo xtask package` | 更新公开 PDF 和预览图，生成 `target/dist/resume-template-typst.zip` |
 | `cargo xtask release` | 通过全部检查后打包，仅生成本地文件 |
@@ -101,6 +101,47 @@ typst compile --root . --font-path assets/fonts --ignore-system-fonts template.t
 ```
 
 编译个人副本时，把最后的文件名换成 `personal/resume.typ`。保留 `--root .`，让 Typst 从项目根目录加载共享主题和图片。
+
+## 在独立仓库中复用模板
+
+如果简历内容放在另一个仓库，可以通过 Cargo 直接依赖本项目。主题和字体只需在这里维护，个人资料与照片留在自己的仓库。
+
+在使用方的 `xtask/Cargo.toml` 声明依赖。如果已有工作区依赖表，也可在根目录声明，再由 `xtask` 继承。
+
+```toml
+[dependencies]
+resume-template = { git = "https://github.com/MCB-SMART-BOY/resume-template.git", branch = "main" }
+```
+
+当 `xtask/` 位于简历仓库根目录时，最小的编译入口如下。
+
+```rust
+use resume_template::Project;
+
+fn main() -> std::io::Result<()> {
+    let project = Project::from_xtask(env!("CARGO_MANIFEST_DIR"));
+    let mut cmd = project.compiler("compile")?;
+    project.run(cmd.args(["resume.typ", "resume.pdf"]))
+}
+```
+
+在使用方的 `resume.typ` 中从同一包导入所需组件。各栏目也可以使用相同的导入语句。
+
+```typst
+#import sys.inputs.at("resume-template"): resume, section, entry
+
+#show: resume.with(name: "八爪猫", one-page: true)
+
+#section("教育背景", "EDUCATION")[
+  #entry(title: [八爪科技大学 · 软件工程本科])[
+    - 参与海洋观测站的数据采集平台开发。
+  ]
+]
+```
+
+有照片时，在使用方的资料文件中写 `avatar: read("/assets/photo.jpg", encoding: none),`。Typst 包内的文件路径相对于包根目录解析，因此照片由简历项目读取后传给模板。
+
+[构建脚本](./build.rs) 将入口与四个主题文件放进 Cargo 构建目录下的本地 Typst 包。[Rust 库](./src/lib.rs) 设置包路径、字体和导入名，无需全局安装模板。首次运行 `cargo run -p xtask` 后提交使用方的 `Cargo.lock`，后续使用 `--locked` 构建。需要跟进模板更新时运行 `cargo update -p resume-template`，检查生成的 PDF 后再提交锁文件。
 
 ### 已有 Typst 简历
 

@@ -1,58 +1,18 @@
-use crate::{cargo, root, run};
+use crate::project;
 use std::{
-    env, io,
+    io,
     path::{Path, PathBuf},
-    process::Command,
 };
 
 pub const EXAMPLE: &str = "template.typ";
-const FONTS: &str = "assets/fonts";
 const PREVIEW: &str = "assets/resume-preview.png";
-
-// 优先使用指定路径和本项目的编译器。首次安装只写到本项目，不改全局工具链。
-pub fn executable() -> io::Result<PathBuf> {
-    if let Some(path) = env::var_os("TYPST").filter(|s| !s.is_empty()) {
-        return Ok(path.into());
-    }
-    let local = root()
-        .join(".tools/bin")
-        .join(format!("typst{}", env::consts::EXE_SUFFIX));
-    if local.is_file() {
-        return Ok(local);
-    }
-    if Command::new("typst")
-        .arg("--version")
-        .output()
-        .is_ok_and(|out| out.status.success())
-    {
-        return Ok("typst".into());
-    }
-    eprintln!("首次使用，正在通过 Cargo 将 Typst 安装到 .tools/ …");
-    cargo(&[
-        "install",
-        "--locked",
-        "--root",
-        ".tools",
-        "--version",
-        "~0.15",
-        "typst-cli",
-    ])?;
-    Ok(local)
-}
-
-fn compiler(bin: &Path, action: &str) -> Command {
-    let mut cmd = Command::new(bin);
-    cmd.arg(action)
-        .args(["--root", ".", "--font-path", FONTS, "--ignore-system-fonts"]);
-    cmd
-}
 
 fn source(name: &Path) -> io::Result<PathBuf> {
     let mut path = name.to_owned();
     if path.extension().is_none() {
         path.set_extension("typ");
     }
-    if path.extension().is_none_or(|ext| ext != "typ") || !root().join(&path).is_file() {
+    if path.extension().is_none_or(|ext| ext != "typ") || !project().root.join(&path).is_file() {
         return Err(io::Error::other(format!(
             "找不到 Typst 源文件 {}",
             path.display()
@@ -63,7 +23,7 @@ fn source(name: &Path) -> io::Result<PathBuf> {
 
 // 公开示例复用 README 的预览图，个人图片始终留在源文件旁。
 fn preview(input: &Path) -> PathBuf {
-    if root().join(input) == root().join(EXAMPLE) {
+    if project().root.join(input) == project().root.join(EXAMPLE) {
         PREVIEW.into()
     } else {
         input.with_extension("png")
@@ -73,14 +33,14 @@ fn preview(input: &Path) -> PathBuf {
 pub fn render(task: &str, file: &Path) -> io::Result<()> {
     let input = source(file)?;
     let action = if task == "watch" { "watch" } else { "compile" };
-    let mut cmd = compiler(&executable()?, action);
+    let mut cmd = project().compiler(action)?;
     let output = if task == "png" {
         cmd.args(["--ppi", "192", "--pages", "1"]);
         preview(&input)
     } else {
         input.with_extension("pdf")
     };
-    run(cmd.arg("--").arg(input).arg(&output))?;
+    project().run(cmd.arg("--").arg(input).arg(&output))?;
     println!("{}", output.display());
     Ok(())
 }
@@ -107,9 +67,11 @@ mod tests {
         );
     }
 
-    fn assert_render(input: &str, format: &str) {
-        let result = compiler(&executable().unwrap(), "compile")
-            .current_dir(root())
+    fn render_bytes(input: &str, format: &str, args: &[&str]) -> Vec<u8> {
+        let result = project()
+            .compiler("compile")
+            .unwrap()
+            .args(args)
             .args(["--format", format, input, "-"])
             .output()
             .unwrap();
@@ -119,16 +81,20 @@ mod tests {
             String::from_utf8_lossy(&result.stderr)
         );
         assert!(!result.stdout.is_empty());
+        result.stdout
     }
 
     #[test]
     fn example_is_one_page() {
         // Typst 只允许将单页 PNG 写入标准输出。
-        assert_render(EXAMPLE, "png");
+        render_bytes(EXAMPLE, "png", &[]);
     }
 
     #[test]
-    fn wrapped_and_paginated_content() {
-        assert_render("tests/layout.typ", "pdf");
+    fn packaged_and_local_layouts_match() {
+        let sample = "tests/layout.typ";
+        let local = render_bytes(sample, "pdf", &[]);
+        let packaged = render_bytes(sample, "pdf", &["--input", "use-package=true"]);
+        assert!(local == packaged, "通过 Cargo 导入的主题与源码排版不一致");
     }
 }

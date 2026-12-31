@@ -1,22 +1,22 @@
-use crate::{root, typst::EXAMPLE};
+use crate::{project, typst::EXAMPLE};
 use std::{fs, io, path::Path};
 
 // 个人副本只需要入口和正文，主题与字体仍从项目根目录加载。
 const SECTIONS: &[&str] = &["profile", "education", "skills", "projects", "awards"];
 
 pub fn init() -> io::Result<()> {
-    copy_example(&root().join("personal"))?;
+    copy_example(&project().root.join("personal"))?;
     println!("personal/resume.typ");
     Ok(())
 }
 
 fn copy_example(dest: &Path) -> io::Result<()> {
     // 先读齐全部内容，避免因缺少某个栏目留下无法使用的副本。
-    let entry = fs::read(root().join(EXAMPLE))?;
+    let entry = fs::read(project().root.join(EXAMPLE))?;
     let mut sections = Vec::new();
     for name in SECTIONS {
         let file = format!("content/{name}.typ");
-        let bytes = fs::read(root().join(&file))?;
+        let bytes = fs::read(project().root.join(&file))?;
         sections.push((file, bytes));
     }
 
@@ -41,11 +41,14 @@ fn init_keeps_existing_edits() -> io::Result<()> {
     copy_example(&dest)?;
     assert_eq!(
         fs::read(dest.join("resume.typ"))?,
-        fs::read(root().join(EXAMPLE))?
+        fs::read(project().root.join(EXAMPLE))?
     );
     for name in SECTIONS {
         let file = format!("content/{name}.typ");
-        assert_eq!(fs::read(dest.join(&file))?, fs::read(root().join(file))?);
+        assert_eq!(
+            fs::read(dest.join(&file))?,
+            fs::read(project().root.join(file))?
+        );
     }
     let profile = dest.join("content/profile.typ");
     fs::write(&profile, "edited")?;

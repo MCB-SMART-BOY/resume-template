@@ -1,54 +1,21 @@
 mod personal;
 mod typst;
 
+use resume_template::Project;
 use std::{env, io, path::Path, process::Command};
 
 const HELP: &str = "cargo xtask [build|watch|png] [文件.typ]
 cargo xtask init | check | test | package | release | tools";
 
-fn root() -> &'static Path {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("xtask 必须位于工作区根目录下")
-}
-
-fn run(command: &mut Command) -> io::Result<()> {
-    let status = command.current_dir(root()).status()?;
-    if !status.success() {
-        return Err(io::Error::other(format!("{command:?} 退出，{status}")));
-    }
-    Ok(())
-}
-
-fn cargo(args: &[&str]) -> io::Result<()> {
-    run(Command::new(env!("CARGO")).args(args))
-}
-
-fn check() -> io::Result<()> {
-    cargo(&["fmt", "--all", "--", "--check"])?;
-    cargo(&[
-        "clippy",
-        "--locked",
-        "--workspace",
-        "--all-targets",
-        "--",
-        "-D",
-        "warnings",
-    ])?;
-    test()
-}
-
-fn test() -> io::Result<()> {
-    run(Command::new(env!("CARGO"))
-        .args(["test", "--locked", "--workspace"])
-        .env("TYPST", typst::executable()?))
+fn project() -> Project<'static> {
+    Project::from_xtask(env!("CARGO_MANIFEST_DIR"))
 }
 
 fn package() -> io::Result<()> {
     let example = Path::new(typst::EXAMPLE);
     typst::render("build", example)?;
     typst::render("png", example)?;
-    cargo(&["run", "--locked", "--quiet", "-p", "resume-bundle"])
+    project().cargo(&["run", "--locked", "--quiet", "-p", "resume-bundle"])
 }
 
 fn main() -> io::Result<()> {
@@ -64,13 +31,13 @@ fn main() -> io::Result<()> {
             typst::render(&task, Path::new(path))
         }
         _ if input.is_some() => Err(io::Error::other(HELP)),
-        "tools" => run(Command::new(typst::executable()?).arg("--version")),
+        "tools" => project().run(Command::new(project().executable()?).arg("--version")),
         "init" => personal::init(),
-        "check" => check(),
-        "test" => test(),
+        "check" => project().check(),
+        "test" => project().test(),
         "package" => package(),
         "release" => {
-            check()?;
+            project().check()?;
             package()
         }
         "help" | "--help" | "-h" => {
