@@ -18,6 +18,7 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
+resume-bundle = { path = "crates/bundle" }
 resume-template = { path = "." }
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 

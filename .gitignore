@@ -2,7 +2,7 @@
 /.tools/
 /target/
 /.vscode/
-/personal/
+/personal
 /.env
 /archive/
 /.build/
@@ -14,11 +14,11 @@
 !/template.typ
 !/resume.typ
 !/tests/layout.typ
-!/content/profile.typ
-!/content/education.typ
-!/content/skills.typ
-!/content/projects.typ
-!/content/awards.typ
+!/example/profile.typ
+!/example/education.typ
+!/example/skills.typ
+!/example/projects.typ
+!/example/awards.typ
 !/theme/styles.typ
 !/theme/components.typ
 !/theme/header.typ

@@ -1,6 +1,6 @@
 use std::{
     fs::{self, File},
-    io,
+    io::{self, Write},
     path::Path,
 };
 use zip::{ZipWriter, write::SimpleFileOptions};
@@ -10,17 +10,15 @@ const FILES: &[&str] = &[
     "README.md",
     "template.typ",
     "resume.typ",
-    "template.pdf",
-    "content/profile.typ",
-    "content/education.typ",
-    "content/skills.typ",
-    "content/projects.typ",
-    "content/awards.typ",
+    "example/profile.typ",
+    "example/education.typ",
+    "example/skills.typ",
+    "example/projects.typ",
+    "example/awards.typ",
     "theme/styles.typ",
     "theme/components.typ",
     "theme/header.typ",
     "theme/document.typ",
-    "assets/resume-preview.png",
     "assets/avatar-example.svg",
     "assets/fonts/SourceHanSerifSC-Regular.otf",
     "assets/fonts/OFL-SourceHanSerif.txt",
@@ -45,11 +43,11 @@ const FILES: &[&str] = &[
     "xtask/src/typst.rs",
     "tests/layout.typ",
     "crates/bundle/Cargo.toml",
-    "crates/bundle/src/main.rs",
+    "crates/bundle/src/lib.rs",
 ];
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+/// 两份预览只接收本次从 example/ 编译的字节，不读取工作区中的成品。
+pub fn package(root: &Path, pdf: &[u8], png: &[u8]) -> io::Result<()> {
     let dist = root.join("target/dist");
     fs::create_dir_all(&dist)?;
     let name = "resume-template-typst.zip";
@@ -63,8 +61,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )?;
         io::copy(&mut input, &mut zip)?;
     }
+    for (file, data) in [("template.pdf", pdf), ("assets/resume-preview.png", png)] {
+        zip.start_file(
+            format!("resume-template/{file}"),
+            SimpleFileOptions::default(),
+        )?;
+        zip.write_all(data)?;
+    }
     zip.finish()?.sync_all()?;
     fs::rename(temp, dist.join(name))?;
     println!("target/dist/{name}");
     Ok(())
+}
+
+#[test]
+fn only_portable_source_files_are_packaged() {
+    let mut seen = std::collections::HashSet::new();
+    for file in FILES {
+        assert!(seen.insert(file), "重复的打包路径 {file}");
+        assert!(!file.starts_with("personal/"));
+        assert!(!file.ends_with(".pdf") && !file.ends_with(".png"));
+        assert!(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../..")
+                .join(file)
+                .is_file(),
+            "{file}"
+        );
+    }
 }

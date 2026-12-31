@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+resume-bundle.workspace = true
 resume-template.workspace = true
 
 [lints]

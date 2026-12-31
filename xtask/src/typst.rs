@@ -1,48 +1,138 @@
-use crate::project;
+use crate::{personal, project};
 use std::{
-    io,
+    fs, io,
     path::{Path, PathBuf},
+    process::Command,
 };
 
-pub const EXAMPLE: &str = "template.typ";
+const ENTRY: &str = "template.typ";
 const PREVIEW: &str = "assets/resume-preview.png";
 
-fn source(name: &Path) -> io::Result<PathBuf> {
-    let mut path = name.to_owned();
-    if path.extension().is_none() {
-        path.set_extension("typ");
+#[derive(Debug, PartialEq)]
+pub enum Document {
+    Example,
+    Personal,
+    File(PathBuf),
+}
+
+impl Document {
+    pub fn select(input: Option<&str>) -> io::Result<Self> {
+        let root = project().root;
+        if let Some(input) = input {
+            let mut path = PathBuf::from(input);
+            if path.extension().is_none() {
+                path.set_extension("typ");
+            }
+            if root.join(&path) == root.join(ENTRY) {
+                return Ok(Self::Example);
+            }
+            if root.join(&path) == root.join("resume.typ") {
+                return Err(io::Error::other(
+                    "resume.typ 是组件入口，生成简历请直接运行 cargo xtask build。",
+                ));
+            }
+            if path.extension().is_none_or(|ext| ext != "typ") || !root.join(&path).is_file() {
+                return Err(io::Error::other(format!(
+                    "找不到 Typst 源文件 {}",
+                    path.display()
+                )));
+            }
+            return Ok(Self::File(path));
+        }
+        Ok(if personal::present(root)? {
+            Self::Personal
+        } else {
+            Self::Example
+        })
     }
-    if path.extension().is_none_or(|ext| ext != "typ") || !project().root.join(&path).is_file() {
+
+    fn source(&self) -> &Path {
+        match self {
+            Self::File(path) => path,
+            _ => Path::new(ENTRY),
+        }
+    }
+
+    fn output(&self, format: &str) -> PathBuf {
+        match self {
+            Self::Personal => Path::new("resume").with_extension(format),
+            Self::Example if format == "png" => PREVIEW.into(),
+            _ => self.source().with_extension(format),
+        }
+    }
+
+    fn compiler(&self, action: &str, format: &str) -> io::Result<Command> {
+        let mut cmd = project().compiler(action)?;
+        if *self == Self::Personal {
+            cmd.args(["--input", "personal=true"]);
+            if project().root.join("personal/photo.jpg").is_file() {
+                cmd.args(["--input", "photo=/personal/photo.jpg"]);
+            }
+        }
+        cmd.args(["--format", format]);
+        if format == "png" {
+            cmd.args(["--ppi", "192", "--pages", "1"]);
+        }
+        Ok(cmd)
+    }
+
+    pub fn render(&self, task: &str) -> io::Result<()> {
+        let action = if task == "watch" { "watch" } else { "compile" };
+        let format = if task == "png" { "png" } else { "pdf" };
+        let output = self.output(format);
+        let mut cmd = self.compiler(action, format)?;
+        project().run(cmd.arg("--").arg(self.source()).arg(&output))?;
+        println!("{}", output.display());
+        Ok(())
+    }
+
+    // 检查与发布先在内存中编译，遇到警告或单页检查失败时保留原成品。
+    pub fn checked_pdf(&self) -> io::Result<Vec<u8>> {
+        let mut cmd = self.compiler("compile", "pdf")?;
+        let pdf = compile(&mut cmd, self.source())?;
+        if !pdf.starts_with(b"%PDF-") {
+            return Err(io::Error::other("Typst 未生成有效的 PDF 文件头"));
+        }
+        Ok(pdf)
+    }
+}
+
+fn compile(cmd: &mut Command, input: &Path) -> io::Result<Vec<u8>> {
+    let result = cmd.arg("--").arg(input).arg("-").output()?;
+    if !result.status.success() || !result.stderr.is_empty() || result.stdout.is_empty() {
         return Err(io::Error::other(format!(
-            "找不到 Typst 源文件 {}",
-            path.display()
+            "Typst 编译 {} 未通过检查（{}）\n{}",
+            input.display(),
+            result.status,
+            String::from_utf8_lossy(&result.stderr)
         )));
     }
-    Ok(path)
+    Ok(result.stdout)
 }
 
-// 公开示例复用 README 的预览图，个人图片始终留在源文件旁。
-fn preview(input: &Path) -> PathBuf {
-    if project().root.join(input) == project().root.join(EXAMPLE) {
-        PREVIEW.into()
-    } else {
-        input.with_extension("png")
+pub fn release() -> io::Result<()> {
+    let current = Document::select(None)?;
+    project().check()?;
+    if current == Document::Example {
+        return package();
     }
-}
-
-pub fn render(task: &str, file: &Path) -> io::Result<()> {
-    let input = source(file)?;
-    let action = if task == "watch" { "watch" } else { "compile" };
-    let mut cmd = project().compiler(action)?;
-    let output = if task == "png" {
-        cmd.args(["--ppi", "192", "--pages", "1"]);
-        preview(&input)
-    } else {
-        input.with_extension("pdf")
-    };
-    project().run(cmd.arg("--").arg(input).arg(&output))?;
+    let output = current.output("pdf");
+    fs::write(project().root.join(&output), current.checked_pdf()?)?;
     println!("{}", output.display());
     Ok(())
+}
+
+pub fn package() -> io::Result<()> {
+    // 即使 personal/ 存在或尚未写完，ZIP 也只使用公开示例。
+    let example = Document::Example;
+    let pdf = example.checked_pdf()?;
+    let png = compile(&mut example.compiler("compile", "png")?, example.source())?;
+    let root = project().root;
+    if !root.join("personal").try_exists()? {
+        fs::write(root.join(example.output("pdf")), &pdf)?;
+        fs::write(root.join(PREVIEW), &png)?;
+    }
+    resume_bundle::package(root, &pdf, &png)
 }
 
 #[cfg(test)]
@@ -50,51 +140,37 @@ mod tests {
     use super::*;
 
     #[test]
-    fn source_name_with_or_without_extension() {
-        assert_eq!(
-            source(Path::new("template")).unwrap(),
-            source(Path::new("template.typ")).unwrap()
-        );
-        assert!(source(Path::new("template.pdf")).is_err());
+    fn explicit_example_and_personal_outputs_are_separate() -> io::Result<()> {
+        for name in ["template", "./template.typ"] {
+            assert_eq!(Document::select(Some(name))?, Document::Example);
+        }
+        assert!(Document::select(Some("resume.typ")).is_err());
+        assert!(Document::select(Some("template.pdf")).is_err());
+        assert_eq!(Document::Personal.output("pdf"), Path::new("resume.pdf"));
+        assert_eq!(Document::Personal.output("png"), Path::new("resume.png"));
+        assert_eq!(Document::Example.output("pdf"), Path::new("template.pdf"));
+        assert_eq!(Document::Example.output("png"), Path::new(PREVIEW));
+        Ok(())
     }
 
     #[test]
-    fn only_the_public_example_updates_the_readme_preview() {
-        assert_eq!(preview(Path::new("./template.typ")), Path::new(PREVIEW));
-        assert_eq!(
-            preview(Path::new("personal/template.typ")),
-            Path::new("personal/template.png")
-        );
-    }
-
-    fn render_bytes(input: &str, format: &str, args: &[&str]) -> Vec<u8> {
-        let result = project()
-            .compiler("compile")
-            .unwrap()
-            .args(args)
-            .args(["--format", format, input, "-"])
-            .output()
-            .unwrap();
-        assert!(
-            result.status.success() && result.stderr.is_empty(),
-            "{}",
-            String::from_utf8_lossy(&result.stderr)
-        );
-        assert!(!result.stdout.is_empty());
-        result.stdout
+    fn example_is_one_page() -> io::Result<()> {
+        // Typst 只允许将单页 PNG 写入标准输出，不指定 --pages。
+        let mut cmd = project().compiler("compile")?;
+        cmd.args(["--format", "png"]);
+        compile(&mut cmd, Path::new(ENTRY))?;
+        Ok(())
     }
 
     #[test]
-    fn example_is_one_page() {
-        // Typst 只允许将单页 PNG 写入标准输出。
-        render_bytes(EXAMPLE, "png", &[]);
-    }
-
-    #[test]
-    fn packaged_and_local_layouts_match() {
-        let sample = "tests/layout.typ";
-        let local = render_bytes(sample, "pdf", &[]);
-        let packaged = render_bytes(sample, "pdf", &["--input", "use-package=true"]);
+    fn packaged_and_local_layouts_match() -> io::Result<()> {
+        let sample = Path::new("tests/layout.typ");
+        let mut local = project().compiler("compile")?;
+        let mut packaged = project().compiler("compile")?;
+        packaged.args(["--input", "use-package=true"]);
+        let local = compile(local.args(["--format", "pdf"]), sample)?;
+        let packaged = compile(packaged.args(["--format", "pdf"]), sample)?;
         assert!(local == packaged, "通过 Cargo 导入的主题与源码排版不一致");
+        Ok(())
     }
 }
