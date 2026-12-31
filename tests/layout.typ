@@ -1,14 +1,19 @@
-#import "../resume.typ": resume, section, entry, contact, tags, project, skills, awards, brief, tech, result
+#import "../resume.typ": resume, section, entry, contact, tags, project, details, skills, awards, brief, tech, result
+
+#let last-contact = contact("location", "上海")
 
 #show: resume.with(
   name: "八爪猫",
   role: "开源平台工程师 / 深海全栈开发 / 八触手协作",
-  summary: ([#tech[OctoStudio] 平台维护者], [发布 #result[8 个版本]]),
+  summary: (
+    ([#metadata(0)<summary-label>技术方向：], [#metadata(0)<summary-text>#tech[OctoStudio] 平台维护者]),
+    ([#metadata(0)<result-label>开源成果：], [#metadata(0)<result-text>发布 #result[8 个版本]]),
+  ),
   contacts: (
     contact("phone", "(+00) 888-8888"),
     contact("email", "octocat.long.address@example.org"),
     contact("github", "octocat-developer", url: "https://example.org"),
-    contact("location", "上海"),
+    [#metadata(0)<contact-start>#last-contact],
   ),
 )
 
@@ -24,16 +29,48 @@
   + *快速交付*：缩短部署所需时间。
 ]
 
-#section("技术能力", none)
-#skills(([开发], [#tech[Octolang]、OctoScript]), ([协作], [Git]))
+// 用实际排版位置检查各栏的缩进，避免只验证能否编译。
+#section([#metadata(0)<section-start>项目经历], none)[
+  #entry(
+    title: [#metadata(0)<title-start>观测台],
+    intro: [#metadata(0)<intro-start>汇总各站点的观测记录。],
+  )[
+    - #metadata(0)<point-start>#("支持按站点查询历史记录。" * 7)
+    - #metadata(0)<next-start>断网后从本地缓存中读取。
+  ]
+]
+
+#section("教育背景", none)[
+  #details(([主修课程：], [#metadata(0)<course-start>数据库系统]))
+]
+
+#section("技术能力", none)[
+  #skills(
+    ([#metadata(0)<skill-label>核心语言], [#metadata(0)<skill-start>#tech[Octolang]、OctoScript]),
+    ([协作], [Git]),
+  )
+]
 #brief[跨项目维护基础工具。]
 #awards(single-column: true, [2014 年 #result[最佳协作奖]], [2015 年 #result[开源贡献奖]])
 
 #context {
   assert(counter(page).final().first() >= 2)
-  assert.eq(query(heading.where(level: 3)).len(), 12)
+  let x(label) = query(label).first().location().position().x
+  // 这份长文档省略头像，摘要底纹一直延伸到右页边距。
+  let end = x(<contact-start>) + measure(last-contact).width
+  assert(calc.abs(end - (page.width - page.margin.length)) < 0.01pt)
+  assert.eq(x(<summary-label>), x(<skill-label>))
+  assert.eq(x(<result-label>), x(<skill-label>))
+  assert.eq(x(<summary-text>), x(<skill-start>))
+  assert.eq(x(<result-text>), x(<skill-start>))
+  assert(x(<section-start>) < x(<title-start>))
+  assert.eq(x(<title-start>), x(<intro-start>))
+  assert(x(<point-start>) > x(<intro-start>))
+  assert.eq(x(<point-start>), x(<next-start>))
+  assert.eq(x(<course-start>), x(<skill-start>))
+  assert.eq(query(heading.where(level: 3)).len(), 13)
   assert.eq(query(link).len(), 2)
-  // 三项成果与每个项目的两处重点都用原版靛蓝粗体。
-  assert.eq(query(strong).len(), 12 * 2 + 3)
+  // 旧版项目的两处重点、三项成果、两处摘要标签和两个技能分类。
+  assert.eq(query(strong).len(), 12 * 2 + 3 + 2 + 2)
   assert.eq(query(highlight).len(), 0)
 }

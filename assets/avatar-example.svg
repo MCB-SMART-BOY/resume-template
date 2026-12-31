@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="246" viewBox="0 0 192 246">
+  <title>八爪猫的潜水证件照</title>
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#ebf4ff"/>
+      <stop offset="1" stop-color="#91b9ed"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sea)" d="M0 0h192v246H0z"/>
+  <g fill="none" stroke="white" stroke-width="3" opacity=".9">
+    <circle cx="28" cy="24" r="8"/>
+    <circle cx="46" cy="38" r="4"/>
+    <circle cx="162" cy="20" r="5"/>
+    <circle cx="170" cy="178" r="9"/>
+    <circle cx="23" cy="195" r="5"/>
+  </g>
+  <g stroke="#2d3748" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#5a67d8" d="M22 251q4-66 74-66t74 66"/>
+    <path fill="#ebf4ff" d="M52 196l44 39 44-39-44-25z"/>
+    <path fill="#ffc68a" d="M29 110Q15 67 32 45q20 1 42 24 22-6 44 0 22-23 42-24 17 22 3 65
+      9 13 7 36c-3 32-34 53-74 53s-71-21-74-53q-2-23 7-36z"/>
+    <path fill="#fa9682" stroke="none" d="M39 62q-6 9-2 29l22-14zm114 0q6 9 2 29l-22-14z"/>
+    <path fill="#fff8e9" stroke="none" d="M32 143q0 52 64 52t64-52l-39-16-25-29-25 29z"/>
+    <path fill="#667eea" d="M14 108h164v22H14z"/>
+    <rect x="24" y="95" width="144" height="52" rx="23" fill="#c1e9ff"/>
+    <path fill="none" stroke="white" d="M36 117q2-11 15-12h19m58 0h12"/>
+    <path fill="none" stroke-width="9" d="M64 119v9m64-9v9"/>
+    <path fill="#2d3748" d="M90 155h12l-6 6z"/>
+    <path fill="none" d="M81 165q6 10 15-3 9 13 15 3M13 156l26 2m-20 14 21-6m139-10-26 2m20 14-21-6"/>
+    <path fill="#ffc68a" d="M87 211h18l-5 11 5 14-9 6-9-6 5-14z"/>
+  </g>
+</svg>
