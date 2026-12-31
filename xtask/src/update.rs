@@ -225,6 +225,7 @@ fn apply(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use resume_bundle::README;
 
     fn commit(dir: &Path) -> io::Result<()> {
         git(dir, &["add", "-f", "."])?;
@@ -261,7 +262,7 @@ mod tests {
             fs::write(dir.join(MANIFEST), old)?;
             fs::write(dir.join(PREVIEW), [0, 1])?;
             fs::write(dir.join("theme/old.typ"), "old")?;
-            fs::write(dir.join("README.md"), "v1")?;
+            fs::write(dir.join(README), "v1")?;
         }
         git(&src, &["init", "-q", "-b", "main"])?;
         commit(&src)?;
@@ -269,10 +270,13 @@ mod tests {
         fs::write(src.join(PREVIEW), [0, 2])?;
         fs::remove_file(src.join("theme/old.typ"))?;
         fs::write(src.join("theme/new.typ"), "new")?;
-        fs::write(src.join("README.md"), "v2")?;
+        fs::write(src.join(README), "v2")?;
+        let homepage = "[![我的简历](./resume.png)](./resume.pdf)";
+        fs::write(dst.join(README), homepage)?;
         let personal = [
             "personal/profile.typ",
             "personal/photo.jpg",
+            "resume.png",
             "resume.pdf",
             "template.pdf",
             "theme/local.typ",
@@ -291,21 +295,21 @@ mod tests {
         };
         update(old, true)?;
         assert!(!dst.join("theme/new.typ").exists());
-        assert_eq!(fs::read_to_string(dst.join("README.md"))?, "v1");
+        assert_eq!(fs::read_to_string(dst.join(README))?, homepage);
         fs::write(dst.join("theme/new.typ"), "local")?;
         assert!(update(old, false).is_err());
         assert_eq!(fs::read_to_string(dst.join("theme/new.typ"))?, "local");
         fs::remove_file(dst.join("theme/new.typ"))?;
         fs::write(dst.join("theme/old.typ"), "edited")?;
         assert!(update(old, false).is_err());
-        assert_eq!(fs::read_to_string(dst.join("README.md"))?, "v1");
+        assert_eq!(fs::read_to_string(dst.join(README))?, homepage);
         fs::write(dst.join("theme/old.typ"), "old")?;
 
         update(old, false)?;
         update(&new, false)?;
         assert!(!dst.join("theme/old.typ").exists());
         assert_eq!(fs::read_to_string(dst.join("theme/new.typ"))?, "new");
-        assert_eq!(fs::read_to_string(dst.join("README.md"))?, "v2");
+        assert_eq!(fs::read_to_string(dst.join(README))?, homepage);
         assert_eq!(fs::read(dst.join(PREVIEW))?, [0, 2]);
         for path in personal {
             assert_eq!(fs::read_to_string(dst.join(path))?, "keep");

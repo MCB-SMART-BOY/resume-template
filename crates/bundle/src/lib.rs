@@ -10,6 +10,24 @@ use zip::{ZipWriter, write::SimpleFileOptions};
 pub const FILES: &str = include_str!("../files.txt");
 pub const MANIFEST: &str = "crates/bundle/files.txt";
 pub const PREVIEW: &str = "assets/resume-preview.png";
+pub const README: &str = "README.md";
+
+// 离线包使用固定的公开入口，绝不读取个人仓库的首页。
+const PACKAGE_README: &str = r#"# Typst 中文简历
+
+[![中文简历整页预览（虚构示例）](./assets/resume-preview.png)](./template.pdf)
+
+安装 Rust stable，在项目根目录运行
+
+```sh
+cargo xtask init
+cargo xtask watch
+```
+
+填写 `personal/` 中的资料，打开 `resume.pdf` 预览。运行 `cargo xtask help` 查看命令。
+
+[使用说明与模板更新](https://github.com/MCB-SMART-BOY/resume-template#readme)
+"#;
 
 /// 公开包与更新共用一份清单。上游提供的路径也必须在本地允许的范围内。
 pub fn sources(list: &str) -> io::Result<BTreeSet<&str>> {
@@ -26,7 +44,7 @@ pub fn sources(list: &str) -> io::Result<BTreeSet<&str>> {
                 file,
                 ".gitignore"
                     | ".gitattributes"
-                    | "README.md"
+                    | README
                     | "Cargo.toml"
                     | "Cargo.lock"
                     | "rust-toolchain.toml"
@@ -50,6 +68,9 @@ pub fn sources(list: &str) -> io::Result<BTreeSet<&str>> {
     if !files.contains(MANIFEST) {
         return Err(io::Error::other("模板清单不完整"));
     }
+    // 旧版更新器仍要求清单中列出 README.md。各仓库独立维护首页，
+    // 它不参与版本匹配、补丁生成或公开源码复制。
+    files.remove(README);
     Ok(files)
 }
 
@@ -94,7 +115,11 @@ pub fn package(root: &Path, pdf: &[u8], png: &[u8]) -> io::Result<()> {
         )?;
         io::copy(&mut input, &mut zip)?;
     }
-    for (file, data) in [("template.pdf", pdf), (PREVIEW, png)] {
+    for (file, data) in [
+        (README, PACKAGE_README.as_bytes()),
+        ("template.pdf", pdf),
+        (PREVIEW, png),
+    ] {
         zip.start_file(
             format!("resume-template/{file}"),
             SimpleFileOptions::default(),
@@ -110,7 +135,11 @@ pub fn package(root: &Path, pdf: &[u8], png: &[u8]) -> io::Result<()> {
 #[test]
 fn only_portable_source_files_are_packaged() -> io::Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    for file in sources(FILES)? {
+    let files = sources(FILES)?;
+    assert!(!files.contains(README));
+    assert!(PACKAGE_README.contains(PREVIEW));
+    assert!(!PACKAGE_README.contains("resume.png"));
+    for file in files {
         assert!(!file.ends_with(".pdf") && !file.ends_with(".png"));
         assert!(regular_file(&root, file)?, "{file}");
     }
@@ -122,6 +151,7 @@ fn private_or_ambiguous_paths_are_never_allowed() {
     for file in [
         "personal/profile.typ",
         "personal/photo.jpg",
+        "resume.png",
         "resume.pdf",
         "template.pdf",
         "../profile.typ",
