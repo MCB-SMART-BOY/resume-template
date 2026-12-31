@@ -44,8 +44,8 @@
     title: [#metadata(0)<title-start>观测台],
     intro: [#metadata(0)<intro-start>汇总各站点的观测记录。],
   )[
-    - #metadata(0)<point-start>#lead[历史查询]#("支持按站点查询历史记录。" * 7)
-    - #metadata(0)<next-start>#lead[离线缓存]断网后从本地缓存中读取。
+    - #metadata(0)<point-start>#lead[历史查询]#metadata(0)<point-text>#("支持按站点查询历史记录。" * 7)
+    - #metadata(0)<next-start>#lead[离线缓存]#metadata(0)<next-text>断网后从本地缓存中读取。
   ]
 ]
 
@@ -84,6 +84,8 @@
   let marks = query(<lead-punctuation>)
   assert.eq(marks.map(it => it.value).join(), "「」：" * 5)
   let colons = marks.filter(it => it.value == "：").map(it => it.location().position())
+  assert.eq(colons.at(0).x, colons.at(1).x)
+  assert.eq(x(<point-text>), x(<next-text>))
   assert.eq(colons.at(2).x, colons.at(3).x)
   // 五字分类和冒号仍在同一行，不能挤占正文。
   let colon = colons.last()
