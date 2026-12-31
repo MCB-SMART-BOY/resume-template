@@ -15,7 +15,11 @@
   let mark(s) = text(font: cjk-sans, weight: "regular", fill: indigo.transparentize(40%), s)
   h(offset)
   mark("「")
-  strong(body)
+  // 旧版摘要与教育标签自带冒号，统一在右引号后排一次。
+  strong({
+    show regex("[:：]$"): []
+    body
+  })
   mark("」")
   h(-0.45em)
   text(fill: body-color, "：")
@@ -87,13 +91,13 @@
   }).flatten(),
 )
 
-// 左括号占用原有缩进，让短标题和页首摘要、教育标签左对齐。
+// 左括号占用原有缩进，让各栏标题文字保持相同的左缩进。
 #let lead-cell(label, y: 0pt) = block(
   inset: (y: y, right: -label-gap),
   lead(label, offset: tab-stop - 1em),
 )
 
-#let details(..items) = rows(items.pos(), label => pad(left: tab-stop, key(label)))
+#let details(..items) = rows(items.pos(), lead-cell)
 #let skills(..items) = rows(items.pos(), lead-cell.with(y: 0.165em))
 
 // 项目贡献使用 Typst 描述列表，长句换行时短标题始终对齐第一行。

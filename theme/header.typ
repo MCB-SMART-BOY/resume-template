@@ -1,5 +1,5 @@
 #import "styles.typ": indigo, muted, content-inset, tab-stop, sans, entry-size
-#import "components.typ": rows, stripe
+#import "components.typ": details, stripe
 
 #let photo-width = 19mm
 #let photo-height = 24mm
@@ -25,7 +25,7 @@
   left: content-inset,
   stripe(left: 0pt, y: 1.9mm, {
     set text(fill: muted, spacing: 75%, top-edge: 0.99em, bottom-edge: -0.33em)
-    rows(items, label => pad(left: tab-stop, strong(label)))
+    details(..items)
   }),
 )
 
