@@ -4,7 +4,7 @@
   "../resume.typ"
 }
 #import source: (
-  resume, section, entry, contact, tags, project, details, skills, awards, brief, tech, result, lead,
+  resume, section, entry, contact, tags, project, details, skills, awards, brief, tech, result,
 )
 
 #let last-contact = contact("location", "上海")
@@ -44,8 +44,14 @@
     title: [#metadata(0)<title-start>观测台],
     intro: [#metadata(0)<intro-start>汇总各站点的观测记录。],
   )[
-    - #metadata(0)<point-start>#lead[历史查询]#metadata(0)<point-text>#("支持按站点查询历史记录。" * 7)
-    - #metadata(0)<next-start>#lead[离线缓存]#metadata(0)<next-text>断网后从本地缓存中读取。
+    / #metadata(0)<point-start>历史查询: #metadata(0)<point-text>按#metadata(0)<first-line>站点查询历史记录。#linebreak()按#metadata(0)<continuation>日期筛选。
+    / #metadata(0)<next-start>离线缓存: #metadata(0)<next-text>断网后从本地缓存中读取。
+
+    - #metadata(0)<plain-start>本地保存原始数据。
+    - #metadata(0)<plain-next>可导出采样记录。
+
+    + #metadata(0)<step-start>先选择站点。
+    + #metadata(0)<step-next>再导出记录。
   ]
 ]
 
@@ -67,6 +73,7 @@
 #context {
   assert(counter(page).final().first() >= 2)
   let x(label) = query(label).first().location().position().x
+  let y(label) = query(label).first().location().position().y
   // 这份长文档省略头像，摘要底纹一直延伸到右页边距。
   let end = x(<contact-start>) + measure(last-contact).width
   assert(calc.abs(end - (page.width - page.margin.length)) < 0.01pt)
@@ -78,18 +85,31 @@
   assert.eq(x(<title-start>), x(<intro-start>))
   assert(x(<point-start>) > x(<intro-start>))
   assert.eq(x(<point-start>), x(<next-start>))
+  assert.eq(x(<point-start>), x(<skill-label>))
+  assert.eq(x(<point-text>), x(<skill-start>))
+  assert.eq(x(<point-text>), x(<next-text>))
+  // 两行都在「按」字后取坐标，避免换行处的零宽标记停留在上一行。
+  assert.eq(x(<first-line>), x(<continuation>))
+  assert.eq(y(<point-start>), y(<first-line>))
+  assert(y(<first-line>) < y(<continuation>))
+  // 普通并列项和有先后次序的步骤仍保留各自的标记缩进。
+  assert(x(<plain-start>) > x(<intro-start>))
+  assert.eq(x(<plain-start>), x(<plain-next>))
+  assert(x(<step-start>) > x(<intro-start>))
+  assert.eq(x(<step-start>), x(<step-next>))
   assert.eq(x(<course-start>), x(<skill-start>))
   assert.eq(x(<long-label>), x(<skill-label>))
   assert.eq(x(<long-start>), x(<skill-start>))
   let marks = query(<lead-punctuation>)
   assert.eq(marks.map(it => it.value).join(), "「」：" * 5)
   let colons = marks.filter(it => it.value == "：").map(it => it.location().position())
-  assert.eq(colons.at(0).x, colons.at(1).x)
-  assert.eq(x(<point-text>), x(<next-text>))
-  assert.eq(colons.at(2).x, colons.at(3).x)
+  // 两条贡献与两个四字技能分类的标点必须排在同一列。
+  for i in range(3) {
+    assert.eq(colons.at(i).x, colons.at(i + 1).x)
+  }
   // 五字分类和冒号仍在同一行，不能挤占正文。
   let colon = colons.last()
-  assert.eq(colon.y, query(<long-label>).first().location().position().y)
+  assert.eq(colon.y, y(<long-label>))
   assert(colon.x < x(<long-start>))
   assert.eq(query(heading.where(level: 3)).len(), 13)
   assert.eq(query(link).len(), 2)

@@ -100,7 +100,7 @@
     set text(font: mono, size: size, fill: indigo, top-edge: 0.94em, bottom-edge: -0.25em)
     box(radius: 2.25pt, fill: pale, inset: (x: 0.35em), outset: (top: 0.18em, bottom: 0.09em), it.text)
   }
-  // 项目名和简介同级，圆点占一个字宽，续行对齐首行文字。
+  // 没有短标题的并列项保留圆点，续行对齐首行文字。
   set list(marker: bullet, indent: 0pt, body-indent: 0pt, spacing: 0.4mm)
   // 略收紧中英文之间的空格，给缩进留出空间。
   show list: set text(spacing: 90%)

@@ -74,6 +74,38 @@
   )
 }
 
+// 页首摘要、教育、技能和项目贡献共用标签列，说明文字自然换行并保持列对齐。
+#let rows(items, label, align: horizon, row-gutter: 0pt) = grid(
+  columns: (label-width, 1fr), column-gutter: label-gap, row-gutter: row-gutter, align: align,
+  ..items.map(pair => {
+    if type(pair) == array {
+      (label(pair.first()), pair.last())
+    } else {
+      // 兼容旧版没有标签的整行摘要。
+      grid.cell(colspan: 2, pad(left: tab-stop, pair))
+    }
+  }).flatten(),
+)
+
+// 左括号占用原有缩进，让短标题和页首摘要、教育标签左对齐。
+#let lead-cell(label, y: 0pt) = block(
+  inset: (y: y, right: -label-gap),
+  lead(label, offset: tab-stop - 1em),
+)
+
+#let details(..items) = rows(items.pos(), label => pad(left: tab-stop, key(label)))
+#let skills(..items) = rows(items.pos(), lead-cell.with(y: 0.165em))
+
+// 项目贡献使用 Typst 描述列表，长句换行时短标题始终对齐第一行。
+#let contributions(it) = {
+  set text(spacing: 80%)
+  let items = it.children.map(item => (item.term, item.description))
+  block(
+    above: 0.45mm, below: 2.25mm,
+    rows(items, lead-cell, align: top, row-gutter: 0.4mm),
+  )
+}
+
 // 日期可省略，也兼容旧版 entry("项目", "日期", tech: (...))。
 #let entry(title: none, intro: none, date: none, tech: (), ..args) = {
   let rest = args.pos()
@@ -103,6 +135,7 @@
   })
   if tech.len() > 0 { tags(..tech) }
   if intro != none { block(sticky: true, brief(intro)) }
+  show terms: contributions
   body
 }
 
@@ -112,26 +145,6 @@
   fill: pale, stroke: (left: 2.25pt + light), outset: (left: -1.125pt, y: -gap / 2),
   body,
 )
-
-// 页首摘要、教育和技能共用标签列，说明文字自然换行并保持列对齐。
-#let rows(items, label) = grid(
-  columns: (label-width, 1fr), column-gutter: label-gap, align: horizon,
-  ..items.map(pair => {
-    if type(pair) == array {
-      (label(pair.first()), pair.last())
-    } else {
-      // 兼容旧版没有标签的整行摘要。
-      grid.cell(colspan: 2, pad(left: tab-stop, pair))
-    }
-  }).flatten(),
-)
-
-#let details(..items) = rows(items.pos(), label => pad(left: tab-stop, key(label)))
-#let skills(..items) = rows(items.pos(), label => block(
-  inset: (y: 0.165em, right: -label-gap),
-  // 左括号占用原有缩进，让分类文字与页首摘要和教育标签左对齐。
-  lead(label, offset: tab-stop - 1em),
-))
 
 #let award(item) = {
   if type(item) != array { return item }

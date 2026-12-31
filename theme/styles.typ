@@ -33,7 +33,7 @@
 #let section-size = 11pt
 #let entry-size = 9.25pt
 
-// 页首摘要、教育和技能使用相同的缩进和标签列。
+// 页首摘要、教育、技能和项目贡献使用相同的缩进和标签列。
 #let margins = 7.5mm
 #let tab-stop = default-size
 #let content-inset = 2 * tab-stop
