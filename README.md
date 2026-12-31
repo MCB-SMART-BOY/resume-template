@@ -69,3 +69,7 @@ one-page: false,     // 允许分页
 分享模板请使用 `package` 生成的 ZIP，包内使用独立的快速上手说明和虚构示例。维护模板时，增删源码文件请同步修改[打包与更新清单](./crates/bundle/files.txt)。
 
 </details>
+
+## 致谢
+
+本项目源自 [suzmii/resume-template](https://github.com/suzmii/resume-template)，沿用了原作的配色与方格纸设计，现已使用 Rust 和 Typst 重新实现并独立维护。
