@@ -31,9 +31,9 @@ personal/
 cargo xtask update
 ```
 
-从 [resume-template 的 main 分支](https://github.com/MCB-SMART-BOY/resume-template/tree/main) 同步模板、字体和公开示例，保留 **`personal/` 和 `resume.pdf`**。需要安装 Git。想先看变更，运行 `cargo xtask update --check`。
+安装 Git 后，即可从 [resume-template 的 main 分支](https://github.com/MCB-SMART-BOY/resume-template/tree/main) 同步模板、字体和公开示例。更新会保留自己的 `README.md`、`personal/`、`resume.png` 和 `resume.pdf`。想先看变更，运行 `cargo xtask update --check`。
 
-本地模板有改动时，命令会列出冲突并停止。更新只修改工作区，不会提交或推送。运行 `cargo xtask release`，检查通过后再生成新 PDF。
+本地模板有改动时，命令会列出冲突并停止。更新只修改工作区，不会提交或推送。
 
 <details>
 <summary>如何调整版式和突出项目成果</summary>
@@ -60,9 +60,12 @@ one-page: false,     // 允许分页
 | --- | --- |
 | `cargo xtask check` | 检查 Rust 代码、运行测试并试排，保留原 PDF |
 | `cargo xtask png` | 导出首页图片 |
+| `cargo xtask release` | 检查通过后，更新个人简历 `resume.pdf` 和预览图 `resume.png` |
 | `cargo xtask package` | 用公开示例生成 `target/dist/resume-template-typst.zip` |
 | `cargo xtask help` | 查看全部命令 |
 
-Git 默认忽略新建的个人资料和个人 PDF。个人信息只写在 `personal/` 中，分享模板时使用 `package` 生成的 ZIP。维护模板时，增删源码文件请同步修改[打包与更新清单](./crates/bundle/files.txt)。
+在私有仓库的 `README.md` 里写入 `[![个人简历](./resume.png)](./resume.pdf)`，即可展示预览图，点击图片打开 PDF。Git 默认忽略新建的个人资料、个人 PDF 和预览图。
+
+分享模板请使用 `package` 生成的 ZIP，包内使用独立的快速上手说明和虚构示例。维护模板时，增删源码文件请同步修改[打包与更新清单](./crates/bundle/files.txt)。
 
 </details>

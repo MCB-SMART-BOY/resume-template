@@ -95,6 +95,10 @@ impl Document {
         }
         Ok(pdf)
     }
+
+    fn checked_png(&self) -> io::Result<Vec<u8>> {
+        compile(&mut self.compiler("compile", "png")?, self.source())
+    }
 }
 
 fn compile(cmd: &mut Command, input: &Path) -> io::Result<Vec<u8>> {
@@ -116,9 +120,14 @@ pub fn release() -> io::Result<()> {
     if current == Document::Example {
         return package();
     }
-    let output = current.output("pdf");
-    fs::write(project().root.join(&output), current.checked_pdf()?)?;
-    println!("{}", output.display());
+    // 两份成品都编译成功后再写入，README 本身始终由用户维护。
+    let pdf = current.checked_pdf()?;
+    let png = current.checked_png()?;
+    for (format, bytes) in [("pdf", pdf), ("png", png)] {
+        let output = current.output(format);
+        fs::write(project().root.join(&output), bytes)?;
+        println!("{}", output.display());
+    }
     Ok(())
 }
 
@@ -126,7 +135,7 @@ pub fn package() -> io::Result<()> {
     // 即使 personal/ 存在或尚未写完，ZIP 也只使用公开示例。
     let example = Document::Example;
     let pdf = example.checked_pdf()?;
-    let png = compile(&mut example.compiler("compile", "png")?, example.source())?;
+    let png = example.checked_png()?;
     let root = project().root;
     if !root.join("personal").try_exists()? {
         fs::write(root.join(example.output("pdf")), &pdf)?;
