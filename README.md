@@ -53,16 +53,16 @@ cargo xtask watch personal.typ
 
 | 写法 | 显示效果 |
 | --- | --- |
-| `#brief[项目背景]` | 灰蓝色简介，字号略小于正文 |
+| `#brief[项目背景]` | 项目简介，正文大于 9 pt 时略缩小 |
 | `#tech[OctoStudio]` | 深色等宽粗体，突出技术名 |
 | `*核心贡献*` | 靛蓝色粗体 |
-| `#result[68%]` | 深青色粗体加浅色底线，突出可量化的结果 |
+| `#result[68%]` | 靛蓝色粗体，突出可量化的结果 |
 
 简短的项目索引可以在导入列表里加上 `project`，然后写 `#project("OctoScope", "https://example.org")[开源活动观测台。]`。
 
 ## 调整主题
 
-[resume.typ](./resume.typ) 顶部定义颜色和字体，`resume` 函数控制字号、间距和边距。默认正文为 10.75 pt。内容多时可在 `resume.with` 中设置 `compact: true`，使用 8.125 pt 正文与较小的间距。也可用 `body-size: 10pt` 单独指定正文字号。
+[resume.typ](./resume.typ) 顶部保留原版方格纸与靛蓝配色，`resume` 函数控制字号、间距和边距。默认正文为 10.75 pt。内容多时可在 `resume.with` 中设置 `compact: true`，使用 9 pt 正文、比例标点与较小的间距。也可用 `body-size: 10pt` 单独指定正文字号。
 
 支持在 `resume.with` 里添加 `summary: ([技术方向], [开源贡献])`。要分组列出技能或奖项，可在导入列表中加入 `skills` 和 `awards`。
 

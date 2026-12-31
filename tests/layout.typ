@@ -33,5 +33,7 @@
   assert(counter(page).final().first() >= 2)
   assert.eq(query(heading.where(level: 3)).len(), 12)
   assert.eq(query(link).len(), 2)
-  assert.eq(query(highlight).len(), 3)
+  // 三项成果与每个项目的两处重点都用原版靛蓝粗体。
+  assert.eq(query(strong).len(), 12 * 2 + 3)
+  assert.eq(query(highlight).len(), 0)
 }

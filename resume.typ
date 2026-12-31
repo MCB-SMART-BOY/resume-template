@@ -1,27 +1,28 @@
-// 方格纸主题。正文随纸面密度调整，日期、联系方式和代码使用等宽字。
-#let indigo = rgb("#384daa")
-#let teal = rgb("#08665d")
-#let marker = rgb("#d6f2eb")
-#let light = rgb("#5665d8")
-#let pale = rgb("#eff3ff")
-#let ink = rgb("#162540")
-#let body-color = rgb("#303c50")
-#let muted = rgb("#53637b")
-#let rule = rgb("#c5cfe4")
-#let paper = white
-#let grid-color = rgb("#f6f7fb")
+// 沿用原模板的配色与纸张。网格颜色取自原版背景图。
+#let indigo = rgb("#5a67d8")
+#let light = rgb("#667eea")
+#let pale = rgb("#ebf4ff")
+#let ink = rgb("#2d3748")
+#let body-color = rgb("#3a3a3a")
+#let muted = rgb("#5a6573")
+#let rule = rgb("#eaecef")
+#let paper = rgb("#fffffd")
+#let grid-color = rgb("#eff0f7")
 #let grid-step = 15pt
-#let grid-weight = 0.3pt
+#let grid-weight = 0.375pt
+
 #let sans = "Source Han Sans"
 #let mono = "Maple Mono NF"
 #let icons = "Lapis CV Icon"
 #let code-font = ("JetBrains Mono", sans)
 
 // 用语义标记区分项目简介、技术名与可核实的成果。
-#let brief(body) = text(fill: muted, size: 0.95em, body)
+#let brief(body) = context {
+  set text(size: 0.96em) if text.size > 9pt
+  body
+}
 #let tech(body) = text(font: code-font, weight: "bold", size: 0.96em, fill: ink, body)
-#let result(body) = text(font: sans, weight: "bold", fill: teal,
-  highlight(fill: marker, top-edge: 0.3em, bottom-edge: -0.11em, body))
+#let result(body) = strong(body)
 
 // 每页从左上角起算，网格不参与正文流。
 #let paper-grid = layout(size => {
@@ -48,7 +49,7 @@
   box({
     text(font: icons, size: 1em, fill: light, baseline: -0.04em, glyph)
     h(0.38em)
-    text(font: mono, fill: body-color, if url == none { display } else { link(url, display) })
+    text(font: mono, fill: muted, if url == none { display } else { link(url, display) })
   })
 }
 
@@ -59,7 +60,8 @@
   box(
     width: width, height: height, clip: true,
     radius: if rectangular { 1.4mm } else { 50% },
-    stroke: 0.55pt + rule, inset: 0.75pt, fill: white,
+    stroke: if rectangular { 1.5pt + indigo } else { 1.5pt + rule },
+    outset: -0.75pt, inset: 1.5pt, fill: white,
     image(file, width: 100%, height: 100%, fit: "cover", alt: "证件照"),
   )
 }
@@ -67,39 +69,43 @@
 #let identity(name, role, contacts, avatar, summary, compact) = {
   set text(font: sans, top-edge: 0.93em, bottom-edge: -0.22em)
   let header = {
-    show heading.where(level: 1): it => block(width: 100%, spacing: 0pt, {
-      let title = text(size: if compact { 19pt } else { 23pt }, weight: "bold",
-        tracking: 0.06em, fill: ink, it.body)
-      if role == none or role == "" {
-        title
-      } else {
-        let job = text(size: if compact { 10.5pt } else { 12.5pt },
-          weight: "regular", fill: indigo, role)
-        layout(size => {
-          if measure(title).width + measure(job).width + 10mm <= size.width {
-            grid(
-              columns: (auto, 0.75pt, 1fr), column-gutter: 4mm, align: horizon,
-              title, rect(width: 100%, height: 1.1em, fill: rule), job,
-            )
-          } else {
-            title
-            v(1mm)
-            job
-          }
-        })
-      }
-    })
+    show heading.where(level: 1): it => block(
+      width: 100%, spacing: 0pt, stroke: (left: 3.75pt + indigo),
+      outset: (left: -1.875pt), inset: (left: 3mm + 3.75pt),
+      {
+        let title = text(size: if compact { 19pt } else { 23pt }, weight: "bold",
+          tracking: 0.06em, fill: ink, it.body)
+        if role == none or role == "" {
+          title
+        } else {
+          let job = text(size: if compact { 10.5pt } else { 12.5pt },
+            weight: "regular", fill: indigo, role)
+          layout(size => {
+            if measure(title).width + measure(job).width + 10mm <= size.width {
+              grid(
+                columns: (auto, 0.75pt, 1fr), column-gutter: 4mm, align: horizon,
+                title, rect(width: 100%, height: 1.1em, fill: rule), job,
+              )
+            } else {
+              title
+              v(1mm)
+              job
+            }
+          })
+        }
+      },
+    )
     heading(level: 1, name)
     if contacts.len() > 0 {
-      v(if compact { 1.4mm } else { 2.6mm })
+      v(if compact { 1.3mm } else { 2.6mm })
       block(width: 100%, contacts.join(h(4mm, weak: true)))
     }
     if summary.len() > 0 {
-      v(1.65mm)
+      v(1.5mm)
       block(
-        width: 100%, inset: (x: 2.5mm, y: 1mm),
-        fill: pale, stroke: (left: 2pt + light), outset: (left: -1pt),
-        text(size: 0.96em, top-edge: 1.06em, bottom-edge: -0.32em,
+        width: 100%, inset: (x: 2.5mm, y: if compact { 0.7mm } else { 1mm }),
+        fill: pale, stroke: (left: 2.25pt + light), outset: (left: -1.125pt),
+        text(size: 0.95em, fill: muted, top-edge: 1.05em, bottom-edge: -0.32em,
           summary.join(linebreak())),
       )
     }
@@ -119,25 +125,33 @@
   if english != none {
     h(0.85em)
     text(font: code-font, weight: "regular", size: 0.69em, tracking: 0.12em,
-      baseline: -0.12em, fill: muted, english)
+      baseline: -0.12em, fill: rgb("#bec3eb"), english)
   }
 })
 
 // 整枚标签换行。无标签名前缀时只显示关键词。
 #let tags(label: "技术栈", above: 2.5mm, ..items) = {
   if items.pos().len() == 0 { return }
-  block(width: 100%, above: above, breakable: false, sticky: label != none, {
-    set par(leading: 0.35em)
-    set text(font: mono, size: 0.9em, top-edge: 0.92em, bottom-edge: -0.21em)
-    if label != none {
-      text(font: sans, weight: "bold", fill: muted, [#label：])
-      h(0.5em, weak: true)
-    }
-    items.pos().map(item => box(
-      fill: pale, radius: 1.8pt, inset: (x: 0.58em, y: 0.22em),
-      text(fill: indigo, item),
-    )).join(h(0.55em, weak: true))
-  })
+  let labeled = label != none
+  block(
+    width: 100%, above: above, breakable: false, sticky: labeled,
+    fill: if labeled { pale },
+    inset: if labeled { (x: 2.5mm, y: 0.8mm) } else { 0pt },
+    stroke: if labeled { (left: 2.25pt + light) },
+    outset: if labeled { (left: -1.125pt) } else { 0pt },
+    {
+      set par(leading: 0.35em)
+      set text(font: mono, size: 0.9em, top-edge: 0.92em, bottom-edge: -0.21em)
+      if labeled {
+        text(font: sans, weight: "bold", fill: muted, [#label：])
+        h(0.5em, weak: true)
+      }
+      items.pos().map(item => box(
+        fill: if labeled { white } else { pale }, radius: 1.8pt, inset: (x: 0.58em, y: 0.22em),
+        text(fill: indigo, item),
+      )).join(h(0.55em, weak: true))
+    },
+  )
 }
 
 // 数组标题的第一项是项目名，后续项目说明在窄列内自然换行。
@@ -146,13 +160,13 @@
     title.first()
     for part in title.slice(1) {
       h(0.5em)
-      text(size: 0.925em, weight: "regular", fill: muted, part)
+      text(size: 0.925em, weight: "regular", fill: ink, part)
     }
   } else if type(title) == str and title.contains(" - ") {
     let parts = title.split(" - ")
     parts.first()
     h(0.38em)
-    text(size: 0.925em, weight: "regular", fill: muted, [\-#h(0.38em)#(parts.slice(1).join(" - "))])
+    text(size: 0.925em, weight: "regular", fill: ink, [\-#h(0.38em)#(parts.slice(1).join(" - "))])
   } else { title }
   heading(level: 3, if date == none {
     label
@@ -160,7 +174,8 @@
     grid(
       columns: (1fr, auto), column-gutter: 2mm,
       label,
-      text(font: code-font, weight: "regular", size: 0.8em, fill: muted,
+      text(font: code-font, weight: "regular", size: 0.8em,
+        fill: if type(date) == str { indigo } else { muted },
         top-edge: 1.2em, bottom-edge: -0.22em, date),
     )
   })
@@ -168,11 +183,11 @@
 }
 
 #let skills(..items) = grid(
-  columns: (0.45em, auto, 1fr), column-gutter: 0.65em, row-gutter: 0.14em,
+  columns: (0.45em, auto, 1fr), column-gutter: 0.65em, row-gutter: 0.1em,
   ..items.pos().map(pair => (
-    text(font: sans, fill: light, "•"),
-    text(font: sans, weight: "bold", fill: ink, pair.first()),
-    text(size: 0.99em, pair.last()),
+    text(font: sans, fill: indigo, "•"),
+    text(font: sans, weight: "bold", fill: indigo, pair.first()),
+    text(size: 0.94em, pair.last()),
   )).flatten(),
 )
 
@@ -199,39 +214,39 @@
   name: "", role: none, contacts: (), avatar: none, summary: (),
   compact: false, grid-paper: true, body-size: auto, body,
 ) = {
-  let margins = if compact { (y: 8mm, x: 9mm) } else { (y: 15mm, x: 12.5mm) }
-  let size = if body-size != auto { body-size } else if compact { 8.125pt } else { 10.75pt }
-  let entry-size = if compact { 9.5pt } else { 11.5pt }
+  let margins = if compact { (y: 7.5mm, x: 8mm) } else { (y: 15mm, x: 12.5mm) }
+  let size = if body-size != auto { body-size } else if compact { 9pt } else { 10.75pt }
+  let entry-size = if compact { 10pt } else { 11.5pt }
   let section-size = if compact { 11pt } else { 13pt }
   set document(title: sys.inputs.at("title", default: "Resume"), author: name)
   set page(paper: "a4", margin: margins, fill: paper,
     background: if grid-paper { align(top + left, paper-grid) })
   set text(
     font: sans, size: size, fill: body-color, lang: "zh", region: "CN",
-    top-edge: if compact { 1.035em } else { 1.15em },
-    bottom-edge: if compact { -0.26em } else { -0.38em },
+    top-edge: if compact { 0.98em } else { 1.15em },
+    bottom-edge: if compact { -0.23em } else { -0.38em },
     cjk-latin-spacing: none, overhang: false, ligatures: false,
   )
   set par(leading: 0pt, spacing: 0pt, justify: false)
   set block(spacing: 0pt)
   show heading.where(level: 2): it => block(
     width: 100%, breakable: false, sticky: true,
-    above: if compact { 2.65mm } else { 7.2mm },
-    below: if compact { 1.45mm } else { 3.45mm },
+    above: if compact { 2.45mm } else { 7.2mm },
+    below: if compact { 1.3mm } else { 3.45mm },
     {
       set text(font: sans, size: section-size, weight: "bold", fill: ink,
         tracking: 0.04em, top-edge: 0.91em, bottom-edge: -0.18em)
       grid(
-        columns: (2.8pt, auto, 1fr), column-gutter: 0.72em, align: horizon,
-        rect(width: 100%, height: 0.98em, fill: light, radius: 0.5pt),
+        columns: (3pt, auto, 1fr), column-gutter: 0.72em, align: horizon,
+        rect(width: 100%, height: 1em, fill: indigo),
         it.body,
-        rect(width: 100%, height: 0.55pt, fill: rule),
+        rect(width: 100%, height: 0.65pt, fill: rgb("#cacfea")),
       )
     },
   )
   show heading.where(level: 3): it => block(
     width: 100%, breakable: false, sticky: true,
-    above: if compact { 1mm } else { 2mm }, below: if compact { 0.5mm } else { 1.2mm },
+    above: if compact { 1mm } else { 2mm }, below: if compact { 0.4mm } else { 1.2mm },
     {
       show link: set text(font: code-font, weight: "bold")
       set text(font: sans, size: entry-size, weight: "bold", fill: ink,
@@ -240,16 +255,16 @@
     },
   )
   show link: it => text(fill: indigo,
-    underline(stroke: 0.45pt + rgb("#a3b1ea"), offset: 0.19em, evade: false, it))
+    underline(stroke: 0.6pt + light, offset: 0.19em, evade: false, it))
   show strong: it => text(font: sans, fill: indigo, weight: "bold", it.body)
   set enum(
-    numbering: n => text(font: mono, size: 0.9em, fill: muted, str(n) + "."),
+    numbering: n => text(font: mono, size: 0.9em, fill: indigo, str(n) + "."),
     indent: 0pt, body-indent: 0.6em,
-    spacing: if compact { 0.36mm } else { 1.72mm },
+    spacing: if compact { 0.25mm } else { 1.72mm },
   )
   show enum: set block(
-    above: if compact { 0.28mm } else { 2.4mm },
-    below: if compact { 2.5mm } else { 5.35mm },
+    above: if compact { 0.2mm } else { 2.4mm },
+    below: if compact { 2.15mm } else { 5.35mm },
   )
   // 允许两项之间分页，单条成果尽量留在同一页。
   show enum: it => {
@@ -273,7 +288,7 @@
   }
   show raw.where(block: true): it => block(
     width: 100%, below: 2mm, inset: (x: 3mm, y: 2.5mm), radius: 3pt,
-    stroke: 0.5pt + rule, fill: rgb("#f6f7fc"),
+    stroke: 0.5pt + rgb("#dfe3f7"), fill: rgb("#f6f7fc"),
     text(font: mono, size: 0.9em, fill: ink, it.text),
   )
   set table(stroke: 0.5pt + rule, inset: (x: 2mm, y: 1.5mm),
@@ -281,5 +296,12 @@
   show table.cell.where(y: 0): set text(weight: "bold", fill: ink)
 
   identity(name, role, contacts, avatar, summary, compact)
-  body
+  if compact {
+    // 思源黑体的比例标点为中英文混排腾出空间，分句之间保留少量空白。
+    set text(features: ("palt",))
+    show regex("[，、；：]"): it => { it; h(0.12em, weak: true) }
+    body
+  } else {
+    body
+  }
 }
