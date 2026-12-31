@@ -1,4 +1,4 @@
-#import "resume.typ": resume, section, entry, tags, contact
+#import "resume.typ": resume, section, entry, tags, contact, brief, tech, result
 
 #show: resume.with(
   name: "八爪猫",
@@ -14,7 +14,7 @@
 
 #entry("八爪科技大学 - 软件工程", "2008.02 - 2012.06")
 
-主修潮汐算法与分布式触手协作；获“认证八爪编码员”，带领 OctoStudio 完成 8 个海洋开源实验。
+#brief[主修潮汐算法与分布式触手协作；获“认证八爪编码员”，带领 #tech[OctoStudio] 完成 #result[8 个海洋开源实验]。]
 
 #section("工作经验", "EXPERIENCE")
 
@@ -22,9 +22,9 @@
   tech: ("Octolang", "OctoScript", "TentacleDB", "InkMQ", "Docker", "GitHub Actions"),
 )
 
-+ *潮汐事件总线*：设计八通道消息路由，让 8 条触手可独立处理任务，平台吞吐量提升 68%。
-+ *墨水反应系统*：推出墨水喷溅反馈与自适应伪装主页，使社区互动频率提升 96%。
-+ *开源身份港口*：接入代码托管账户与一键迁徙能力，将登录和资料同步耗时从 3.6 秒缩短至 0.8 秒。
++ *潮汐事件总线*：设计八通道消息路由，让 8 条触手可独立处理任务，平台吞吐量提升 #result[68%]。
++ *墨水反应系统*：推出墨水喷溅反馈与自适应伪装主页，使社区互动频率提升 #result[96%]。
++ *开源身份港口*：接入代码托管账户与一键迁徙能力，将登录和资料同步耗时从 3.6 秒缩短至 #result[0.8 秒]。
 
 #entry("珊瑚数据站 - 软件开发实习生", "2011.06 - 2011.08",
   tech: ("Octolang", "ReefDB", "Sonar Charts", "Git"),
@@ -33,7 +33,7 @@
 + *种群仪表盘*：构建珊瑚礁数据看板，将声呐采样转换为潮汐趋势、栖息热区与异常提醒。
 + *敏捷章鱼实践*：参与触手站会与代码审议，补齐架构、接口和排障文档，帮助新成员快速下潜。
 
-#section("项目经历", "EXPERIENCE")
+#section("项目经历", "PROJECTS")
 
 #entry("GitFlix - 深海电影推荐站", "2014.03 - 2014.08",
   tech: ("Octo.js", "OctoScript", "ReefDB", "JWT", "GitHub Actions"),

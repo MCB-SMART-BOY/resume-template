@@ -2,7 +2,7 @@
 
 [编辑简历](./template.typ) · [调整版式](./resume.typ)
 
-浅色方格纸、靛蓝色标题、右对齐日期和技术标签都由 Typst 排版。正文可以选中和搜索。原版的思源黑体、Maple Mono 和图标字体随项目提供。
+Typst 排版的 A4 中文简历。正文和栏目使用思源黑体，技术名与日期使用 JetBrains Mono，联系方式和行内代码使用 Maple Mono。字体和图标随项目提供，导出的正文可以选中和搜索。
 
 <img src="./assets/resume-preview.png" alt="八爪猫虚拟简历，A4 单页" width="780">
 
@@ -37,10 +37,10 @@ cargo xtask watch personal.typ
 
 - 在 `resume.with` 中填写姓名、方向和联系方式。可删除不需要的联系方式，或添加 `avatar: "archive/photo.jpg"`。可用图标有 `phone`、`email`、`github`、`link`、`location` 和 `linkedin`。
 - 用 `section` 添加栏目，用 `entry` 添加经历。英文标题或日期可以传 `none`。省略 `tech` 即可隐藏技术栈。只放一个标签时用 `tech: ("Rust",)`。
-- 用 `+` 编号，用 `*重点*` 生成靛蓝色的「重点」。标签会按整项换行，正文自动分页。需要手动换页时使用 `#pagebreak()`。
+- 用 `+` 编号，用 `*重点*` 设置靛蓝色粗体。标签会按整项换行，正文自动分页。需要手动换页时使用 `#pagebreak()`。
 
 ```typst
-#section("项目经历", "EXPERIENCE")
+#section("项目经历", "PROJECTS")
 
 #entry("OctoScope - 开源活动观测台", "2013.09 - 持续维护",
   tech: ("Octo.js", "GitHub API", "WebSocket"),
@@ -49,11 +49,29 @@ cargo xtask watch personal.typ
 + *贡献雷达*：聚合提交、议题与合并请求，生成触手分工图。
 ```
 
+示例已导入以下标记，可以根据文字的作用选择。
+
+| 写法 | 显示效果 |
+| --- | --- |
+| `#brief[项目背景]` | 灰蓝色简介，字号略小于正文 |
+| `#tech[OctoStudio]` | 深色等宽粗体，突出技术名 |
+| `*核心贡献*` | 靛蓝色粗体 |
+| `#result[68%]` | 深青色粗体加浅色底线，突出可量化的结果 |
+
 简短的项目索引可以在导入列表里加上 `project`，然后写 `#project("OctoScope", "https://example.org")[开源活动观测台。]`。
 
 ## 调整主题
 
-[resume.typ](./resume.typ) 开头集中定义了颜色、字号和边距。方格是矢量图形，修改 `grid-step`、`grid-weight` 和 `grid-color` 就能调整间距、线宽和颜色。在 `resume.with` 中写 `grid-paper: false` 可以关闭方格。
+[resume.typ](./resume.typ) 顶部定义颜色和字体，`resume` 函数控制字号、间距和边距。默认正文为 10.75 pt。内容多时可在 `resume.with` 中设置 `compact: true`，使用 8.125 pt 正文与较小的间距。也可用 `body-size: 10pt` 单独指定正文字号。
+
+支持在 `resume.with` 里添加 `summary: ([技术方向], [开源贡献])`。要分组列出技能或奖项，可在导入列表中加入 `skills` 和 `awards`。
+
+```typst
+#skills(([语言], [#tech[Octolang]、OctoScript]), ([工具], [Git、Docker]))
+#awards([2014 年 #result[最佳协作奖]], [2015 年 #result[开源贡献奖]])
+```
+
+奖项默认分两栏，设置 `single-column: true` 可以改为单栏。方格是矢量图形，修改 `grid-step`、`grid-weight` 和 `grid-color` 就能调整间距、线宽和颜色。在 `resume.with` 中写 `grid-paper: false` 可以关闭方格。
 
 ## 其他命令
 
