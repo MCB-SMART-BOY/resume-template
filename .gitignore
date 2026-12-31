@@ -1,16 +1,19 @@
-# Local configuration, private materials and local Typst binaries
+# 本地工具、构建产物与个人资料
+/.tools/
+/target/
+/.vscode/
+/personal/
 /.env
 /archive/
-/personal/
-/.tools/
 /.build/
 *.tmp
 .DS_Store
 
-# Only the public example and theme are meant for publication
+# 只跟踪公开示例、主题、测试和文档
 *.typ
 !/template.typ
 !/resume.typ
+!/tests/layout.typ
 !/content/profile.typ
 !/content/education.typ
 !/content/skills.typ
@@ -25,10 +28,3 @@
 *.pdf
 !/template.pdf
 /*.png
-
-!/.vscode/
-!/.vscode/settings.json
-
-# Cargo build and package outputs
-/target/
-!/tests/layout.typ

@@ -23,6 +23,7 @@
 
 #let resume(
   name: "", role: none, contacts: (), avatar: none, summary: (),
+  title: sys.inputs.at("title", default: "Resume"),
   compact: true, grid-paper: true, body-size: auto, one-page: false, body,
 ) = {
   let margins = if compact { margins } else { (x: 12.5mm, y: 15mm) }
@@ -30,7 +31,7 @@
   let section-size = if compact { section-size } else { 13pt }
   let entry-size = if compact { entry-size } else { 11.5pt }
   // 省略编译时间，避免相同内容每次构建都产生 PDF 差异。
-  set document(date: none, title: sys.inputs.at("title", default: "Resume"), author: name)
+  set document(date: none, title: title, author: name)
   set page(paper: "a4", margin: margins, fill: paper,
     background: if grid-paper { align(top + left, paper-grid) })
   set text(font: serif, size: size, fill: body-color, lang: "zh", region: "CN",

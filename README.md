@@ -2,7 +2,7 @@
 
 [查看示例 PDF](./template.pdf) · [浏览示例内容](./content/) · [调整主题](./theme/styles.typ)
 
-一页 A4 的中文简历模板，使用 8.25 pt 正文、靛蓝色标题标记和浅色方格纸背景。PDF 中的文字可以选中和搜索。模板随附字体、图标和一份虚构的「八爪猫」简历。
+一页 A4 的中文简历模板，使用 8.25 pt 正文、靛蓝色标题标记和浅色方格纸背景。Typst 负责排版，Rust 通过 Cargo 完成构建、检查与打包。模板随附字体、图标和一份虚构的「八爪猫」简历。
 
 ## 开始写简历
 
@@ -17,7 +17,7 @@ cargo xtask watch personal/resume.typ
 
 **请在 `personal/content/` 中填写个人资料。** 这个目录和个人 PDF 默认由 Git 忽略。根目录下的 [content/](./content/)、[template.pdf](./template.pdf) 和预览图用于公开示例，会随仓库和 ZIP 分发。
 
-<img src="./assets/resume-preview.png" alt="八爪猫简历示例，依次展示页首摘要、教育背景、技术能力、项目与开源经历、奖项与竞赛" width="780">
+![八爪猫简历示例，依次展示页首摘要、教育背景、技术能力、项目与开源经历、奖项与竞赛](./assets/resume-preview.png)
 
 ## 编辑内容
 
@@ -34,6 +34,8 @@ cargo xtask watch personal/resume.typ
 ### 页首与照片
 
 把照片放到 `personal/photo.jpg`，在 `profile.typ` 里写 `avatar: "/personal/photo.jpg",`。开头的 `/` 指向 Typst 项目根目录。删去 `avatar` 这一行，页首就会使用全部宽度。
+
+要修改 PDF 的文档标题，在 `personal/content/profile.typ` 的 `name` 下一行添加 `title: "个人简历",`。这个字段只影响 PDF 元数据。
 
 `contact` 支持 `phone`、`email`、`github`、`link`、`location` 和 `linkedin`。联系方式位于姓名右侧，末端对齐摘要底纹的右边缘。摘要、教育和技能共用两列，每行按 `([标签], [说明])` 填写。
 
@@ -81,13 +83,14 @@ cargo xtask watch personal/resume.typ
 
 | 命令 | 用途 |
 | --- | --- |
-| `cargo xtask build` | 生成公开示例 `template.pdf`。也可以运行 `cargo run` 或 `make` |
+| `cargo xtask build` | 生成公开示例 `template.pdf` |
+| `cargo xtask png` | 更新 README 使用的 `assets/resume-preview.png` |
 | `cargo xtask png personal/resume.typ` | 将个人简历第一页导出为 192 DPI 的 `personal/resume.png` |
 | `cargo xtask tools` | 查看实际使用的 Typst 版本 |
-| `cargo xtask check` | 检查 Rust 格式、Clippy 和模板编译 |
-| `cargo xtask test` | 验证个人副本保护、文件名、示例单页、对齐和长内容分页 |
+| `cargo xtask test` | 验证个人副本保护、输出路径、示例单页、对齐和长内容分页 |
+| `cargo xtask check` | 检查 Rust 格式、运行 Clippy 和上述测试，保留现有 PDF 和预览图 |
 | `cargo xtask package` | 更新公开 PDF 和预览图，生成 `target/dist/resume-template-typst.zip` |
-| `cargo xtask release` | 执行检查、测试和打包，仅生成本地文件 |
+| `cargo xtask release` | 通过全部检查后打包，仅生成本地文件 |
 
 [任务入口](./xtask/src/main.rs) 调度 [个人副本初始化](./xtask/src/personal.rs) 和 [Typst 编译](./xtask/src/typst.rs)。ZIP 只收录[打包清单](./crates/bundle/src/main.rs)里的文件。分享前请检查公开示例、PDF 和预览图。
 
@@ -99,8 +102,6 @@ typst compile --root . --font-path assets/fonts --ignore-system-fonts template.t
 
 编译个人副本时，把最后的文件名换成 `personal/resume.typ`。保留 `--root .`，让 Typst 从项目根目录加载共享主题和图片。
 
-### 从旧版迁移
+### 已有 Typst 简历
 
 已有单文件 Typst 简历可以继续用 `cargo xtask build personal.typ` 构建。[resume.typ](./resume.typ) 保留原导入接口，包括 `entry` 的位置参数和 `tags`、`project`、`tech`、`brief`。迁移到按栏目分文件的结构时，先初始化个人副本，再把旧内容移入对应文件。
-
-旧版 Markdown 简历需将正文填入新的 Typst 栏目。原有 `make check-tools`、`make watch`、`make open`、`make preview` 和 `make clean` 仍可使用。在 `.env` 中设置 `SOURCE=personal/resume.typ` 和 `TITLE=个人简历` 可以修改 Make 的默认输入和 PDF 标题。`make clean` 会保留仓库跟踪的示例 PDF。

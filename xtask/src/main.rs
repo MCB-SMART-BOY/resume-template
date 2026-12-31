@@ -24,7 +24,7 @@ fn cargo(args: &[&str]) -> io::Result<()> {
     run(Command::new(env!("CARGO")).args(args))
 }
 
-fn check_rust() -> io::Result<()> {
+fn check() -> io::Result<()> {
     cargo(&["fmt", "--all", "--", "--check"])?;
     cargo(&[
         "clippy",
@@ -34,7 +34,8 @@ fn check_rust() -> io::Result<()> {
         "--",
         "-D",
         "warnings",
-    ])
+    ])?;
+    test()
 }
 
 fn test() -> io::Result<()> {
@@ -44,7 +45,9 @@ fn test() -> io::Result<()> {
 }
 
 fn package() -> io::Result<()> {
-    typst::render_example()?;
+    let example = Path::new(typst::EXAMPLE);
+    typst::render("build", example)?;
+    typst::render("png", example)?;
     cargo(&["run", "--locked", "--quiet", "-p", "resume-bundle"])
 }
 
@@ -52,27 +55,22 @@ fn main() -> io::Result<()> {
     let mut args = env::args().skip(1);
     let task = args.next().unwrap_or_else(|| "build".into());
     let input = args.next();
-    if args.next().is_some()
-        || (input.is_some() && !matches!(task.as_str(), "build" | "watch" | "png"))
-    {
+    if args.next().is_some() {
         return Err(io::Error::other(HELP));
     }
     match task.as_str() {
         "build" | "watch" | "png" => {
             let path = input.as_deref().unwrap_or(typst::EXAMPLE);
-            typst::build(&task, Path::new(path))
+            typst::render(&task, Path::new(path))
         }
+        _ if input.is_some() => Err(io::Error::other(HELP)),
         "tools" => run(Command::new(typst::executable()?).arg("--version")),
         "init" => personal::init(),
-        "check" => {
-            check_rust()?;
-            typst::check()
-        }
+        "check" => check(),
         "test" => test(),
         "package" => package(),
         "release" => {
-            check_rust()?;
-            test()?;
+            check()?;
             package()
         }
         "help" | "--help" | "-h" => {

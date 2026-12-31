@@ -5,8 +5,8 @@
 
 #let brief(body) = text(font: intro-font, fill: ink, body)
 
-#let tech(body) = key(body)
-#let result(body) = strong(body)
+#let tech = key
+#let result = strong
 
 #let note(body) = text(size: default-size, weight: "regular", fill: muted, body)
 

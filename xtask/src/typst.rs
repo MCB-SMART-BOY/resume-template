@@ -2,7 +2,7 @@ use crate::{cargo, root, run};
 use std::{
     env, io,
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::Command,
 };
 
 pub const EXAMPLE: &str = "template.typ";
@@ -61,51 +61,28 @@ fn source(name: &Path) -> io::Result<PathBuf> {
     Ok(path)
 }
 
-fn render(
-    bin: &Path,
-    action: &str,
-    input: &Path,
-    output: &Path,
-    title: Option<&str>,
-) -> io::Result<()> {
-    let mut cmd = compiler(
-        bin,
-        if action == "watch" {
-            "watch"
-        } else {
-            "compile"
-        },
-    );
-    if action == "png" {
+// 公开示例复用 README 的预览图，个人图片始终留在源文件旁。
+fn preview(input: &Path) -> PathBuf {
+    if root().join(input) == root().join(EXAMPLE) {
+        PREVIEW.into()
+    } else {
+        input.with_extension("png")
+    }
+}
+
+pub fn render(task: &str, file: &Path) -> io::Result<()> {
+    let input = source(file)?;
+    let action = if task == "watch" { "watch" } else { "compile" };
+    let mut cmd = compiler(&executable()?, action);
+    let output = if task == "png" {
         cmd.args(["--ppi", "192", "--pages", "1"]);
-    }
-    if let Some(title) = title {
-        cmd.arg("--input").arg(format!("title={title}"));
-    }
-    run(cmd.arg("--").arg(input).arg(output))?;
+        preview(&input)
+    } else {
+        input.with_extension("pdf")
+    };
+    run(cmd.arg("--").arg(input).arg(&output))?;
     println!("{}", output.display());
     Ok(())
-}
-
-pub fn build(action: &str, file: &Path) -> io::Result<()> {
-    let input = source(file)?;
-    let output = input.with_extension(if action == "png" { "png" } else { "pdf" });
-    let title = env::var("TITLE").ok();
-    render(&executable()?, action, &input, &output, title.as_deref())
-}
-
-// 公开 ZIP 的 PDF 与 README 预览来自同一个入口，不继承个人文档标题。
-pub fn render_example() -> io::Result<()> {
-    let bin = executable()?;
-    let input = Path::new(EXAMPLE);
-    render(&bin, "build", input, &input.with_extension("pdf"), None)?;
-    render(&bin, "png", input, Path::new(PREVIEW), None)
-}
-
-pub fn check() -> io::Result<()> {
-    run(compiler(&executable()?, "compile")
-        .args(["--format", "pdf", EXAMPLE, "-"])
-        .stdout(Stdio::null()))
 }
 
 #[cfg(test)]
@@ -119,6 +96,15 @@ mod tests {
             source(Path::new("template.typ")).unwrap()
         );
         assert!(source(Path::new("template.pdf")).is_err());
+    }
+
+    #[test]
+    fn only_the_public_example_updates_the_readme_preview() {
+        assert_eq!(preview(Path::new("./template.typ")), Path::new(PREVIEW));
+        assert_eq!(
+            preview(Path::new("personal/template.typ")),
+            Path::new("personal/template.png")
+        );
     }
 
     fn assert_render(input: &str, format: &str) {
