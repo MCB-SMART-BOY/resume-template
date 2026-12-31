@@ -20,7 +20,7 @@
 #let cjk-sans = "Source Han Sans"
 #let cjk-serif = "Source Han Serif SC"
 #let latin-mono = "JetBrains Mono"
-#let mono = "Maple Mono NF"
+#let mono = "Maple Mono"
 #let sans = (latin-mono, cjk-sans)
 #let serif = ((name: latin-mono, covers: latin), cjk-serif)
 #let intro-font = ((name: mono, covers: latin), cjk-sans)

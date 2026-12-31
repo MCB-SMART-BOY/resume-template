@@ -1,0 +1,50 @@
+简历模板的授权与素材来源
+
+本项目由 MCB-SMART-BOY 维护。作者有权授权的 Rust 与 Typst 实现、文档和
+示例中的原创部分使用 MIT 许可证，完整文本见 LICENSE-MIT.txt。分发源码或
+其实质性部分时应保留版权与许可声明。填写者自行撰写的简历和个人照片由
+各自权利人决定如何使用。
+
+原始设计
+  本项目源自 suzmii/resume-template，沿用了原作的配色、方格纸设计和部分
+  虚构示例设定。所参考版本未附项目级开源许可证。MIT 授权仅及于本项目
+  作者有权授权的部分，原作者和第三方的权利仍由各自保留。
+  https://github.com/suzmii/resume-template/tree/996dad94fbf7a77db2ffa4ba206617856dd63a88
+
+字体
+  以下字体均按 SIL Open Font License 1.1 随附，未经本项目修改。允许在简历
+  中使用、嵌入和分发。重新分发字体文件时保留相应的版权及许可声明，不得
+  单独出售字体。修改版本应遵守许可证中的保留字体名要求。使用这些字体
+  生成的 PDF 或预览图无需采用 OFL。各版本的原始许可文本见 fonts/ 目录。
+
+  Maple Mono CN 7.900
+  Copyright 2022 The Maple Mono Project Authors
+  MapleMono-CN-Regular.ttf · OFL-MapleMono.txt
+  来自 v7.9 的 MapleMono-CN.zip，未捆绑 Nerd Fonts 扩展版。
+  https://github.com/subframe7536/maple-font/releases/tag/v7.9
+
+  JetBrains Mono 2.305
+  Copyright 2020 The JetBrains Mono Project Authors
+  JetBrainsMono-Regular.ttf、JetBrainsMono-Bold.ttf · OFL-JetBrainsMono.txt
+  https://github.com/JetBrains/JetBrainsMono/tree/19371302b95d218af43299bce79ddbddd0bc364d/fonts/ttf
+
+  思源黑体 Source Han Sans CN 2.004
+  Copyright 2014–2021 Adobe. Reserved Font Name 'Source'.
+  SourceHanSansCN-Regular.otf、SourceHanSansCN-Bold.otf · OFL-SourceHanSans.txt
+  https://github.com/adobe-fonts/source-han-sans/tree/2.004R/SubsetOTF/CN
+
+  思源宋体 Source Han Serif SC 2.003
+  Copyright 2017–2024 Adobe. Reserved Font Name 'Source'.
+  SourceHanSerifSC-Regular.otf · OFL-SourceHanSerif.txt
+  上述日期来自字体内嵌声明。2.003R 随附的 LICENSE.txt 记为 2017–2022，
+  此处同时保留两份声明，随附许可原文未改动。
+  https://github.com/adobe-fonts/source-han-serif/tree/2.003R/OTF/SimplifiedChinese
+
+联系方式图标
+  Lapis CV Icon 1.0 · iconfont.ttf · fonts/MIT-LapisCV.txt
+  Copyright (c) 2024 YiNN
+  文件与 BingyanStudio/LapisCV 的 fonts/iconfont.ttf 一致，随附该项目的
+  MIT 许可。字体未内嵌逐个图标的授权记录，无法据此确认所有图形的原始
+  权利链。品牌名称和标识的商标权归各自权利人所有。
+  https://github.com/BingyanStudio/LapisCV/blob/c8ff9e0652c02f3aea7f7ac75c011168456d717d/fonts/iconfont.ttf
+  https://github.com/BingyanStudio/LapisCV/blob/c8ff9e0652c02f3aea7f7ac75c011168456d717d/LICENSE

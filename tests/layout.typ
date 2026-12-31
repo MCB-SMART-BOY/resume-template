@@ -4,7 +4,7 @@
   "../resume.typ"
 }
 #import source: (
-  resume, section, entry, contact, tags, project, details, skills, awards, brief, tech, result,
+  resume, section, entry, contact, tags, project, details, skills, awards, brief, tech, result, lead,
 )
 
 #let last-contact = contact("location", "上海")
@@ -37,13 +37,15 @@
 ]
 
 // 用实际排版位置检查各栏的缩进，避免只验证能否编译。
+#let track-punctuation(it) = [#metadata(it.text)<lead-punctuation>#it]
 #section([#metadata(0)<section-start>项目经历], none)[
+  #show regex("[「」：]"): track-punctuation
   #entry(
     title: [#metadata(0)<title-start>观测台],
     intro: [#metadata(0)<intro-start>汇总各站点的观测记录。],
   )[
-    - #metadata(0)<point-start>#("支持按站点查询历史记录。" * 7)
-    - #metadata(0)<next-start>断网后从本地缓存中读取。
+    - #metadata(0)<point-start>#lead[历史查询]#("支持按站点查询历史记录。" * 7)
+    - #metadata(0)<next-start>#lead[离线缓存]断网后从本地缓存中读取。
   ]
 ]
 
@@ -52,9 +54,11 @@
 ]
 
 #section("技术能力", none)[
+  #show regex("[「」：]"): track-punctuation
   #skills(
     ([#metadata(0)<skill-label>核心语言], [#metadata(0)<skill-start>#tech[Octolang]、OctoScript]),
-    ([协作], [Git]),
+    ([后端开发], [WebSocket]),
+    ([#metadata(0)<long-label>构建与发布], [#metadata(0)<long-start>Git]),
   )
 ]
 #brief[跨项目维护基础工具。]
@@ -75,9 +79,19 @@
   assert(x(<point-start>) > x(<intro-start>))
   assert.eq(x(<point-start>), x(<next-start>))
   assert.eq(x(<course-start>), x(<skill-start>))
+  assert.eq(x(<long-label>), x(<skill-label>))
+  assert.eq(x(<long-start>), x(<skill-start>))
+  let marks = query(<lead-punctuation>)
+  assert.eq(marks.map(it => it.value).join(), "「」：" * 5)
+  let colons = marks.filter(it => it.value == "：").map(it => it.location().position())
+  assert.eq(colons.at(2).x, colons.at(3).x)
+  // 五字分类和冒号仍在同一行，不能挤占正文。
+  let colon = colons.last()
+  assert.eq(colon.y, query(<long-label>).first().location().position().y)
+  assert(colon.x < x(<long-start>))
   assert.eq(query(heading.where(level: 3)).len(), 13)
   assert.eq(query(link).len(), 2)
-  // 旧版项目的两处重点、三项成果、两处摘要标签和两个技能分类。
-  assert.eq(query(strong).len(), 12 * 2 + 3 + 2 + 2)
+  // 旧版项目的两处重点、两条贡献、三项成果、两处摘要标签和三个技能分类。
+  assert.eq(query(strong).len(), 12 * 2 + 2 + 3 + 2 + 3)
   assert.eq(query(highlight).len(), 0)
 }

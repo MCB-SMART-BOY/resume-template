@@ -11,6 +11,8 @@ pub const FILES: &str = include_str!("../files.txt");
 pub const MANIFEST: &str = "crates/bundle/files.txt";
 pub const PREVIEW: &str = "assets/resume-preview.png";
 pub const README: &str = "README.md";
+// 更新器只管理模板资源。使用随模板分发的副本，避免读取个人仓库自己的 LICENSE。
+const TEMPLATE_LICENSE: &[u8] = include_bytes!("../../../assets/LICENSE-MIT.txt");
 
 // 离线包使用固定的公开入口，绝不读取个人仓库的首页。
 const PACKAGE_README: &str = r#"# Typst 中文简历
@@ -27,6 +29,8 @@ cargo xtask watch
 填写 `personal/` 中的资料，打开 `resume.pdf` 预览。运行 `cargo xtask help` 查看命令。
 
 [使用说明与模板更新](https://github.com/MCB-SMART-BOY/resume-template#readme)
+
+模板原创部分采用 [MIT](./LICENSE)。[字体、图标与原作说明](./assets/NOTICE.txt) 随包提供。
 "#;
 
 /// 公开包与更新共用一份清单。上游提供的路径也必须在本地允许的范围内。
@@ -117,6 +121,7 @@ pub fn package(root: &Path, pdf: &[u8], png: &[u8]) -> io::Result<()> {
     }
     for (file, data) in [
         (README, PACKAGE_README.as_bytes()),
+        ("LICENSE", TEMPLATE_LICENSE),
         ("template.pdf", pdf),
         (PREVIEW, png),
     ] {
@@ -129,6 +134,28 @@ pub fn package(root: &Path, pdf: &[u8], png: &[u8]) -> io::Result<()> {
     zip.finish()?.sync_all()?;
     fs::rename(temp, dist.join(name))?;
     println!("target/dist/{name}");
+    Ok(())
+}
+
+#[test]
+fn package_preserves_licenses_without_reading_personal_terms() -> io::Result<()> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let files = sources(FILES)?;
+    assert!(!files.contains("LICENSE"));
+    if !root.join("personal").try_exists()? && root.join("LICENSE").try_exists()? {
+        assert_eq!(fs::read(root.join("LICENSE"))?, TEMPLATE_LICENSE);
+    }
+    for notice in [
+        "assets/LICENSE-MIT.txt",
+        "assets/NOTICE.txt",
+        "assets/fonts/OFL-JetBrainsMono.txt",
+        "assets/fonts/OFL-MapleMono.txt",
+        "assets/fonts/OFL-SourceHanSans.txt",
+        "assets/fonts/OFL-SourceHanSerif.txt",
+        "assets/fonts/MIT-LapisCV.txt",
+    ] {
+        assert!(files.contains(notice), "打包清单缺少 {notice}");
+    }
     Ok(())
 }
 

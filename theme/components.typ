@@ -1,6 +1,6 @@
 #import "styles.typ": *
 
-// 工程方法用墨色标注，靛蓝留给可核实的成果和链接。
+// 工程方法用墨色标注，靛蓝用于短标题、成果和链接。
 #let key(body) = text(font: sans, weight: "bold", fill: ink, body)
 
 #let brief(body) = text(font: intro-font, fill: ink, body)
@@ -9,6 +9,18 @@
 #let result = strong
 
 #let note(body) = text(size: default-size, weight: "regular", fill: muted, body)
+
+// 短标题与冒号保持在同一行。收紧全角标点的留白，括号比标题浅一档。
+#let lead(body, offset: -0.35em) = box({
+  let mark(s) = text(font: cjk-sans, weight: "regular", fill: indigo.transparentize(40%), s)
+  h(offset)
+  mark("「")
+  strong(body)
+  mark("」")
+  h(-0.45em)
+  text(fill: body-color, "：")
+  h(-0.4em)
+})
 
 // 图标与 Maple Mono 联系方式共用一条基线。
 #let contact(kind, value, url: none) = {
@@ -94,7 +106,7 @@
   body
 }
 
-// 仅收窄底纹和左边线来分隔技能分类，保留行高和文字基线。
+// 页首摘要与其他需要浅色衬底的内容块。
 #let stripe(body, left: tab-stop, y: 1mm, gap: 0pt) = block(
   width: 100%, inset: (y: y, left: left, right: 2mm),
   fill: pale, stroke: (left: 2.25pt + light), outset: (left: -1.125pt, y: -gap / 2),
@@ -115,9 +127,11 @@
 )
 
 #let details(..items) = rows(items.pos(), label => pad(left: tab-stop, key(label)))
-#let skills(..items) = rows(items.pos(), label =>
-  stripe(y: 0.165em, gap: 0.7mm, strong(label))
-)
+#let skills(..items) = rows(items.pos(), label => block(
+  inset: (y: 0.165em, right: -label-gap),
+  // 左括号占用原有缩进，让分类文字与页首摘要和教育标签左对齐。
+  lead(label, offset: tab-stop - 1em),
+))
 
 #let award(item) = {
   if type(item) != array { return item }

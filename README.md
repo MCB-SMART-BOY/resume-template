@@ -47,7 +47,9 @@ grid-paper: false,   // 关闭方格纸
 one-page: false,     // 允许分页
 ```
 
-在 [项目示例](./example/projects.typ) 中，`#entry` 的 `title` 是标题，`intro` 是简介，每条贡献以 `-` 开头。用 `#key[技术方法]` 加粗关键词，用 `#result[成果]` 标出结果。
+在 [项目示例](./example/projects.typ) 中，`#entry` 的 `title` 是标题，`intro` 是简介。每条贡献以 `-` 开头，用 `#lead[事件去重]` 标出行首重点，`#key[技术方法]` 加粗关键词，`#result[成果]` 突出结果。
+
+`#lead` 和 [技能分类](./example/skills.typ) 会自动加上直角引号和全角冒号。技能分类建议用四个汉字，如「核心语言」「后端开发」，让各行冒号对齐。
 
 </details>
 
@@ -70,6 +72,8 @@ one-page: false,     // 允许分页
 
 </details>
 
-## 致谢
+## 许可与致谢
+
+模板的原创代码、文档与示例采用 [MIT 许可证](./LICENSE)。字体和图标沿用各自的许可，详见[素材来源与授权说明](./assets/NOTICE.txt)。你的个人资料和照片仍由你决定如何使用。
 
 本项目源自 [suzmii/resume-template](https://github.com/suzmii/resume-template)，沿用了原作的配色与方格纸设计，现已使用 Rust 和 Typst 重新实现并独立维护。
