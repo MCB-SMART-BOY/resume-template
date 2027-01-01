@@ -1,16 +1,5 @@
-[package]
-name = "resume-template"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-publish.workspace = true
-
-[lints]
-workspace = true
-
 [workspace]
 members = ["xtask", "crates/bundle"]
-default-members = ["xtask"]
 resolver = "3"
 
 [workspace.package]
@@ -21,7 +10,6 @@ publish = false
 
 [workspace.dependencies]
 resume-bundle = { path = "crates/bundle" }
-resume-template = { path = "." }
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [workspace.lints.rust]

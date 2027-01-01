@@ -1,23 +1,6 @@
 #import "styles.typ": *
 #import "header.typ": identity
-
-// 原稿按 384 dpi 绘制方格纸。先拼成像素行，再按条带重复，避免细矢量线被加粗。
-#let paper-grid = {
-  let (w, h) = (3175, 4490)
-  let px(length) = int(calc.round(length / 1in * 384))
-  let (step, line) = (px(grid-step), px(grid-weight))
-  assert(line > 0 and line < step, message: "网格线宽须至少为一个像素，且小于格距。")
-  let rgb8(c) = c.components().slice(0, 3).map(v => int(calc.round(v / 100% * 255)))
-  let grid-ink = rgb8(grid-color)
-  let cell = grid-ink * line + rgb8(paper) * (step - line)
-  let row = bytes((cell * calc.ceil(w / step)).slice(0, w * 3))
-  let strip = bytes(grid-ink * w * line) + ((row,) * (step - line)).join()
-  let pixels = ((strip,) * calc.ceil(h / step)).join().slice(0, w * h * 3)
-
-  // 沿用原 PDF 中 794 × 1123 CSS 像素的取整边界，避免缩放时相差一列像素。
-  image(pixels, format: (encoding: "rgb8", width: w, height: h),
-    width: 595.49994pt, height: 842.25006pt, fit: "stretch")
-}
+#import "background.typ": paper-grid
 
 #let bullet = text(font: cjk-sans, weight: "bold", fill: indigo, "•")
 
@@ -26,13 +9,11 @@
   title: sys.inputs.at("title", default: "Resume"),
   compact: true, grid-paper: true, body-size: auto, one-page: false, body,
 ) = {
-  let margins = if compact { margins } else { (x: 12.5mm, y: 15mm) }
-  let size = if body-size != auto { body-size } else if compact { default-size } else { 10.75pt }
-  let section-size = if compact { section-size } else { 13pt }
-  let entry-size = if compact { entry-size } else { 11.5pt }
+  let layout = if compact { compact-page } else { spacious-page }
+  let size = if body-size == auto { layout.body } else { body-size }
   // 省略编译时间，避免相同内容每次构建都产生 PDF 差异。
   set document(date: none, title: title, author: name)
-  set page(paper: "a4", margin: margins, fill: paper,
+  set page(paper: "a4", margin: layout.margin, fill: paper,
     background: if grid-paper { align(top + left, paper-grid) })
   set text(font: serif, size: size, fill: body-color, lang: "zh", region: "CN",
     top-edge: 0.98em, bottom-edge: -0.24em, cjk-latin-spacing: none, overhang: false,
@@ -47,17 +28,17 @@
   )
   show heading.where(level: 2): it => block(
     width: 100%, breakable: false, sticky: true,
-    above: if compact { 2mm } else { 7.2mm }, below: if compact { 1mm } else { 3.45mm },
+    above: layout.section-above, below: layout.section-below,
     inset: (left: tab-stop, top: 0.4mm, bottom: 0.4mm + 0.75pt),
     stroke: (left: 3pt + indigo, bottom: 0.75pt + section-rule),
     outset: (left: -1.5pt, bottom: -0.375pt),
-    text(font: sans, size: section-size, weight: "bold", fill: ink, tracking: 0.225pt,
+    text(font: sans, size: layout.section, weight: "bold", fill: ink, tracking: 0.225pt,
       top-edge: 0.88em, bottom-edge: -0.27em, it.body),
   )
   show heading.where(level: 3): it => block(
     width: 100%, breakable: false, sticky: true,
-    above: if compact { 1mm } else { 2mm }, below: if compact { 0.4mm } else { 1.2mm },
-    text(font: sans, size: entry-size, weight: "bold", fill: ink,
+    above: layout.entry-above, below: layout.entry-below,
+    text(font: sans, size: layout.entry, weight: "bold", fill: ink,
       top-edge: 1em, bottom-edge: -0.15em, it.body),
   )
   show link: it => text(fill: indigo,
@@ -66,11 +47,11 @@
   set enum(
     numbering: n => text(font: mono, size: 0.9em, fill: indigo, str(n) + "."),
     indent: 0pt, body-indent: 0.6em,
-    spacing: if compact { 0.25mm } else { 1.72mm },
+    spacing: layout.step-gap,
   )
   show enum: set block(
-    above: if compact { 0.2mm } else { 2.4mm },
-    below: if compact { 2.15mm } else { 5.35mm },
+    above: layout.steps-above,
+    below: layout.steps-below,
   )
   // 允许两项之间分页，单条成果尽量留在同一页。
   show enum: it => {
@@ -101,10 +82,10 @@
     box(radius: 2.25pt, fill: pale, inset: (x: 0.35em), outset: (top: 0.18em, bottom: 0.09em), it.text)
   }
   // 没有短标题的并列项保留圆点，续行对齐首行文字。
-  set list(marker: bullet, indent: 0pt, body-indent: 0pt, spacing: 0.4mm)
+  set list(marker: bullet, indent: 0pt, body-indent: 0pt, spacing: spacing.row-gap)
   // 略收紧中英文之间的空格，给缩进留出空间。
   show list: set text(spacing: 90%)
-  show list: set block(above: 0.45mm, below: 2.25mm)
+  show list: set block(above: spacing.list-above, below: spacing.list-below)
   if one-page {
     context {
       assert(counter(page).final().first() == 1, message: "内容超过一页 A4，请调整文字或间距，或设置 one-page: false。")

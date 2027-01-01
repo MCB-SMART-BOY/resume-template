@@ -7,7 +7,9 @@ example/skills.typ
 example/projects.typ
 example/awards.typ
 theme/styles.typ
+theme/background.typ
 theme/components.typ
+theme/entry.typ
 theme/header.typ
 theme/document.typ
 assets/LICENSE-MIT.txt
@@ -27,8 +29,6 @@ assets/fonts/iconfont.ttf
 assets/fonts/MIT-LapisCV.txt
 Cargo.toml
 Cargo.lock
-build.rs
-src/lib.rs
 rust-toolchain.toml
 .cargo/config.toml
 .gitignore
@@ -36,9 +36,15 @@ rust-toolchain.toml
 xtask/Cargo.toml
 xtask/src/main.rs
 xtask/src/personal.rs
-xtask/src/typst.rs
+xtask/src/compiler.rs
+xtask/src/document.rs
+xtask/src/release.rs
 xtask/src/update.rs
+xtask/src/update/git.rs
+xtask/src/update/tests.rs
 tests/layout.typ
+tests/inputs.typ
 crates/bundle/Cargo.toml
 crates/bundle/files.txt
 crates/bundle/src/lib.rs
+crates/bundle/src/manifest.rs

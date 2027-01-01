@@ -1,30 +1,19 @@
-# 本地工具、构建产物与个人资料
+# 构建工具与个人资料
 /.tools/
 /target/
 /.vscode/
 /personal
 /.env
-/archive/
-/.build/
 *.tmp
 .DS_Store
 
-# 只跟踪公开示例、主题、测试和文档
+# 未归类的草稿和成品不随公开模板提交。
 *.typ
 !/template.typ
 !/resume.typ
-!/tests/layout.typ
-!/example/profile.typ
-!/example/education.typ
-!/example/skills.typ
-!/example/projects.typ
-!/example/awards.typ
-!/theme/styles.typ
-!/theme/components.typ
-!/theme/header.typ
-!/theme/document.typ
-*.md
-!/README.md
+!/theme/**/*.typ
+!/example/**/*.typ
+!/tests/**/*.typ
 *.pdf
 !/template.pdf
 /*.png

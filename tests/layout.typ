@@ -1,9 +1,4 @@
-#let source = if "use-package" in sys.inputs {
-  sys.inputs.at("resume-template")
-} else {
-  "../resume.typ"
-}
-#import source: (
+#import "../resume.typ": (
   resume, section, entry, contact, tags, project, details, skills, awards, brief, tech, result,
 )
 
