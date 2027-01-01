@@ -82,6 +82,7 @@ fn update_checks_conflicts_and_only_changes_template_files() -> io::Result<()> {
     fs::write(dst.join("theme/old.typ"), "old")?;
 
     update(old, false)?;
+    assert_eq!(fs::read_to_string(dst.join(MANIFEST))?, new);
     update(&new, false)?;
     assert!(!dst.join("theme/old.typ").exists());
     assert_eq!(fs::read_to_string(dst.join("theme/new.typ"))?, "new");
@@ -138,4 +139,23 @@ fn preview_is_independent_of_source_version() -> io::Result<()> {
     assert_eq!(fs::read(dst.join("template.typ"))?, b"v3");
     assert!(!dst.join(PREVIEW).exists());
     fs::remove_dir_all(tmp)
+}
+
+// 旧版 ZIP 可能混用 LF 与 CRLF。仅行尾差异可以接受，二进制和实际编辑必须保留。
+#[test]
+fn windows_text_endings_do_not_mask_real_changes() -> io::Result<()> {
+    let dir = env::temp_dir().join(format!("resume-eol-test-{}", std::process::id()));
+    fs::create_dir(&dir)?;
+    fs::write(dir.join("plain.typ"), b"abc\n")?;
+    fs::write(dir.join("windows.typ"), b"abc\r\n")?;
+    fs::write(dir.join("edit.typ"), b"abC\r\n")?;
+    fs::write(dir.join("one.png"), b"\x89PNG\r\n\x1a\n\0")?;
+    fs::write(dir.join("two.png"), b"\x89PNG\n\x1a\n\0")?;
+    let paths = BTreeSet::from(["plain.typ", "windows.typ", "edit.typ", "one.png", "two.png"]);
+    let ids = git::local_tree(&dir, &paths)?;
+    assert_eq!(ids["plain.typ"], ids["windows.typ"]);
+    assert_ne!(ids["plain.typ"], ids["edit.typ"]);
+    assert_ne!(ids["one.png"], ids["two.png"]);
+    assert_eq!(fs::read(dir.join("windows.typ"))?, b"abc\r\n");
+    fs::remove_dir_all(dir)
 }

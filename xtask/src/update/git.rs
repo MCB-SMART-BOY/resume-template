@@ -14,6 +14,9 @@ pub(super) fn run(dir: &Path, args: &[&str]) -> io::Result<String> {
         .env_remove("GIT_WORK_TREE")
         .env_remove("GIT_INDEX_FILE")
         .env("GIT_TERMINAL_PROMPT", "0")
+        // 与用户全局配置隔离。旧 ZIP 在 Windows 更新后可能含有 CRLF，
+        // 比较时按 Git 的文本规则读入，应用补丁时统一写 LF。
+        .args(["-c", "core.autocrlf=input"])
         .args(args)
         .output()
         .map_err(|e| io::Error::other(format!("无法运行 Git，请确认已安装 Git（{e}）")))?;
@@ -52,7 +55,7 @@ pub(super) fn local_tree(root: &Path, paths: &BTreeSet<&str>) -> io::Result<Tree
             )));
         }
     }
-    let mut args = vec!["hash-object", "--no-filters", "--"];
+    let mut args = vec!["hash-object", "--"];
     args.extend(paths);
     let ids = run(root, &args)?;
     if ids.lines().count() != paths.len() {

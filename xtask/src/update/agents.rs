@@ -34,7 +34,8 @@ fn install(root: &Path, repo: &Path, url: &str, lock: &str) -> io::Result<()> {
 
     let head = git::fetch(repo, url)?;
     let tree = git::tree(repo, &head)?;
-    if git::run(repo, &["show", &format!("HEAD:{MANIFEST}")])? != lock {
+    let upstream = git::run(repo, &["show", &format!("HEAD:{MANIFEST}")])?;
+    if entries(&upstream)? != entries(lock)? {
         return Err(io::Error::other(
             "上游技能版本已变化，请先运行 cargo xtask update。",
         ));
@@ -142,7 +143,7 @@ mod tests {
         assert_eq!(fs::read(dst.join(paths[0]))?, b"custom");
         assert!(!dst.join(paths[1]).exists());
         fs::remove_file(dst.join(paths[0]))?;
-        sync(&first)?;
+        sync(&first.replace('\n', "\r\n"))?;
         sync(&first)?;
 
         let second = publish("updated")?;
