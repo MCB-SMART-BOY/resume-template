@@ -14,18 +14,32 @@ const TEMPLATE_LICENSE: &[u8] = include_bytes!("../../../assets/LICENSE-MIT.txt"
 // 离线包使用固定的公开入口，绝不读取个人仓库的首页。
 const PACKAGE_README: &str = r#"# Typst 中文简历
 
+编辑 `personal/` 中的五份资料，保存后实时更新 PDF。字体和图标已随包提供。
+
 [![中文简历整页预览（虚构示例）](./assets/resume-preview.png)](./template.pdf)
 
-安装 Rust stable，在项目根目录运行
+## 开始使用
+
+用 [rustup](https://rustup.rs/) 安装 Rust stable，重新打开终端，在包含 `Cargo.toml` 的目录运行
 
 ```sh
 cargo xtask init
 cargo xtask watch
 ```
 
-填写 `personal/` 中的资料，打开 `resume.pdf` 预览。运行 `cargo xtask help` 查看命令。
+默认创建精简起稿。希望复制全部示例可在第一次运行时改用 `cargo xtask init --full`。已有 `personal/` 时直接运行 `cargo xtask watch`。
 
-[使用说明与模板更新](https://github.com/MCB-SMART-BOY/resume-template#readme)
+首次运行需要联网下载依赖。找不到 Typst 时会通过 Cargo 安装，也可提前安装 [Typst CLI](https://github.com/typst/typst/releases) 0.15.x。
+
+## 填写与导出
+
+打开 `resume.pdf`，把 `personal/profile.typ` 里的「八爪猫」改成你的姓名。参照 [example/](./example/) 逐项替换虚构内容。证件照可放在 `personal/photo.jpg`，添加或移除后请重启监听。
+
+按 `Ctrl+C` 停止。运行 `cargo xtask release` 生成个人 PDF 和首页预览。遇到问题可运行 `cargo xtask doctor` 检查环境和排版。
+
+个人资料和成品默认由 Git 忽略，请另行备份。安装 Git 后运行 `cargo xtask update --check` 查看可用更新，`cargo xtask update` 仅同步模板。
+
+[填写示例、版式设置与常见问题](https://github.com/MCB-SMART-BOY/resume-template#readme)
 
 模板原创部分采用 [MIT](./LICENSE)。[字体、图标与原作说明](./assets/NOTICE.txt) 随包提供。
 "#;

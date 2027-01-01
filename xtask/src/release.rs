@@ -11,7 +11,13 @@ use std::{
 pub fn publish(document: Document) -> io::Result<()> {
     let pdf = document.compile(Format::Pdf)?;
     let png = document.compile(Format::Png)?;
-    save(root(), &document, &pdf, &png)
+    save(root(), &document, &pdf, &png)?;
+    if document == Document::Personal {
+        println!("✓ 个人简历已就绪。投递使用 resume.pdf，首页预览为 resume.png。");
+    } else {
+        println!("✓ 公开模板打包完成。ZIP 使用 example/ 虚构示例。");
+    }
+    Ok(())
 }
 
 // 所有编译、压缩和临时文件写入都完成后才开始替换成品。

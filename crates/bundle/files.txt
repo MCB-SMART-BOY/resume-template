@@ -35,13 +35,17 @@ rust-toolchain.toml
 .gitattributes
 xtask/Cargo.toml
 xtask/src/main.rs
+xtask/src/help.rs
+xtask/src/doctor.rs
 xtask/src/personal.rs
+xtask/src/personal/tests.rs
 xtask/src/compiler.rs
 xtask/src/document.rs
 xtask/src/release.rs
 xtask/src/update.rs
 xtask/src/update/git.rs
 xtask/src/update/tests.rs
+xtask/tests/cli.rs
 tests/layout.typ
 tests/inputs.typ
 crates/bundle/Cargo.toml

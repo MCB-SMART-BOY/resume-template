@@ -1,5 +1,5 @@
 use crate::{compiler, personal, root, run};
-use resume_bundle::manifest::PREVIEW;
+use resume_bundle::manifest::{PREVIEW, examples};
 use std::{
     io,
     path::{Path, PathBuf},
@@ -52,6 +52,15 @@ impl Document {
                 "resume.typ 是组件入口，生成简历请直接运行 cargo xtask build。",
             ));
         }
+        if examples()?.iter().any(|name| {
+            source == root().join("personal").join(name)
+                || source == root().join("example").join(name)
+        }) {
+            return Err(io::Error::other(format!(
+                "{} 是栏目文件。生成完整简历请运行 cargo xtask build，查看公开示例用 cargo xtask build template.typ。",
+                path.display()
+            )));
+        }
         if path.extension().is_none_or(|ext| ext != "typ") || !source.is_file() {
             return Err(io::Error::other(format!(
                 "找不到 Typst 源文件 {}",
@@ -76,14 +85,49 @@ impl Document {
         }
     }
 
-    fn command(&self, format: Format, watch: bool) -> io::Result<Command> {
-        let mut cmd = compiler::command(if watch { "watch" } else { "compile" })?;
+    pub fn label(&self) -> &str {
+        match self {
+            Self::Personal => "个人简历（personal/）",
+            Self::Example => "公开示例（example/）",
+            Self::File(_) => "自定义文档",
+        }
+    }
+
+    fn inputs(&self, cmd: &mut Command) {
         if *self == Self::Personal {
             cmd.args(["--input", "personal=true"]);
             if root().join("personal/photo.jpg").is_file() {
                 cmd.args(["--input", "photo=/personal/photo.jpg"]);
             }
         }
+    }
+
+    /// 只在 doctor 请求时读取排版信息，不向 PDF 写入诊断标记。
+    pub fn layout(&self, typst: &Path) -> io::Result<String> {
+        let mut cmd = compiler::command_at(typst, "eval");
+        self.inputs(&mut cmd);
+        let result = cmd
+            .args([
+                "--input",
+                "layout-report=true",
+                "--in",
+                ENTRY,
+                "--format",
+                "yaml",
+                "query(<resume-layout>).first().value",
+            ])
+            .output()?;
+        if !result.status.success() || !result.stderr.is_empty() {
+            return Err(io::Error::other(
+                String::from_utf8_lossy(&result.stderr).trim().to_string(),
+            ));
+        }
+        Ok(String::from_utf8_lossy(&result.stdout).trim().to_string())
+    }
+
+    fn command(&self, format: Format, watch: bool) -> io::Result<Command> {
+        let mut cmd = compiler::command(if watch { "watch" } else { "compile" })?;
+        self.inputs(&mut cmd);
         cmd.args(["--format", format.extension()]);
         if format == Format::Png {
             cmd.args(["--ppi", "192", "--pages", "1"]);
@@ -94,19 +138,47 @@ impl Document {
 
     pub fn render(&self, format: Format, watch: bool) -> io::Result<()> {
         let output = self.output(format);
+        if watch {
+            println!(
+                "正在监听{}，请打开 {}。保存后自动更新，按 Ctrl+C 停止。",
+                self.label(),
+                output.display()
+            );
+            if *self == Self::Personal {
+                println!("首次添加或移除 personal/photo.jpg 后请重启监听。");
+            } else if *self == Self::Example {
+                println!("要编辑个人简历，请先运行 cargo xtask init，再运行 cargo xtask watch。");
+            }
+        }
         run(self.command(format, watch)?.arg(&output))?;
-        println!("{}", output.display());
+        if !watch {
+            println!("✓ 已生成{} {}", self.label(), output.display());
+            if *self == Self::Example {
+                println!(
+                    "首次编辑请运行 cargo xtask init，已有个人资料请直接运行 cargo xtask build。"
+                );
+            }
+        }
         Ok(())
     }
 
     /// 检查与发布先编译到内存，拒绝带有警告或格式不符的输出。
     pub fn compile(&self, format: Format) -> io::Result<Vec<u8>> {
-        let result = self.command(format, false)?.arg("-").output()?;
+        let result = self
+            .command(format, false)?
+            .arg("-")
+            .output()
+            .map_err(|err| {
+                io::Error::new(
+                    err.kind(),
+                    format!("无法运行 Typst，请用 cargo xtask doctor 检查环境。{err}"),
+                )
+            })?;
         if !result.status.success() || !result.stderr.is_empty() {
             return Err(io::Error::other(format!(
-                "Typst 编译 {} 未通过检查（{}）\n{}",
+                "{} {} 未通过编译检查。已有成品保持不变。\n{}",
+                self.label(),
                 self.source().display(),
-                result.status,
                 String::from_utf8_lossy(&result.stderr)
             )));
         }
@@ -136,10 +208,25 @@ mod tests {
         }
         assert!(Document::select(Some("resume.typ")).is_err());
         assert!(Document::select(Some("template.pdf")).is_err());
+        for path in ["personal/profile.typ", "./example/projects.typ"] {
+            assert!(
+                Document::select(Some(path))
+                    .unwrap_err()
+                    .to_string()
+                    .contains("栏目文件")
+            );
+        }
         assert_eq!(Document::Personal.output(Pdf), Path::new("resume.pdf"));
         assert_eq!(Document::Personal.output(Png), Path::new("resume.png"));
         assert_eq!(Document::Example.output(Pdf), Path::new("template.pdf"));
         assert_eq!(Document::Example.output(Png), Path::new(PREVIEW));
+        Ok(())
+    }
+
+    #[test]
+    fn layout_report_includes_actual_page_count_and_size() -> io::Result<()> {
+        let report = Document::Example.layout(&compiler::executable()?)?;
+        assert_eq!(report, "1 页 A4，正文 8.5pt，紧凑排版");
         Ok(())
     }
 
@@ -174,7 +261,7 @@ mod tests {
             ("skills", "短标题和正文需要恰好两项"),
             ("awards", "日期和荣誉需要恰好两项"),
             ("title", "entry 缺少标题"),
-            ("pages", "内容超过一页 A4"),
+            ("pages", "内容超过一页 A4，当前共 2 页 A4，正文 8.25pt"),
         ] {
             let result = compiler::command("compile")?
                 .args([

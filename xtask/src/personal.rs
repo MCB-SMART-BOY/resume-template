@@ -2,25 +2,58 @@ use crate::root;
 use resume_bundle::manifest::examples;
 use std::{fs, io, path::Path};
 
-pub fn init() -> io::Result<()> {
-    initialize(root())?;
-    println!(
-        "已初始化 personal/。填写资料后运行 cargo xtask watch，照片可放在 personal/photo.jpg。"
-    );
+pub fn init(full: bool) -> io::Result<()> {
+    initialize(root(), full)?;
+    let kind = if full { "完整示例" } else { "精简示例" };
+    println!("已用{kind}创建 personal/。请先在 personal/profile.typ 修改姓名和联系方式。");
+    println!("运行 cargo xtask watch 后打开 resume.pdf。照片可放在 personal/photo.jpg。");
+    println!("个人资料和成品默认由 Git 忽略，请另行备份。");
     Ok(())
 }
 
-fn initialize(root: &Path) -> io::Result<()> {
+// 编辑器可折叠的 full 区域只供完整示例使用。起稿保留可独立编辑的 Typst 源码。
+fn starter(source: &str) -> io::Result<String> {
+    let mut out = String::new();
+    let mut full = false;
+    for line in source.split_inclusive('\n') {
+        match line.trim() {
+            "// region full" if !full => full = true,
+            "// endregion full" if full => full = false,
+            "// region full" | "// endregion full" => {
+                return Err(io::Error::other("示例中的 full 区域标记不匹配"));
+            }
+            _ if !full => out.push_str(line),
+            _ => {}
+        }
+    }
+    if full {
+        return Err(io::Error::other("示例中的 full 区域缺少结束标记"));
+    }
+    Ok(out)
+}
+
+fn initialize(root: &Path, full: bool) -> io::Result<()> {
     let personal = root.join("personal");
     // 先读齐示例，再独占创建目录。已有资料即使只有一个文件也不能覆盖。
     let names = examples()?;
     let files = names
         .iter()
-        .map(|file| fs::read(root.join("example").join(file)))
+        .map(|file| {
+            let source = fs::read_to_string(root.join("example").join(file)).map_err(|e| {
+                io::Error::new(
+                    e.kind(),
+                    format!("无法读取 example/{file}，请先补齐模板文件。{e}"),
+                )
+            })?;
+            if full { Ok(source) } else { starter(&source) }
+        })
         .collect::<io::Result<Vec<_>>>()?;
     fs::create_dir(&personal).map_err(|err| {
         if err.kind() == io::ErrorKind::AlreadyExists {
-            io::Error::new(err.kind(), "personal/ 已存在，已保留原文件。")
+            io::Error::new(
+                err.kind(),
+                "personal/ 已存在，已保留原文件。直接运行 cargo xtask watch 即可继续编辑。",
+            )
         } else {
             err
         }
@@ -42,7 +75,7 @@ pub fn present(root: &Path) -> io::Result<bool> {
     for file in examples()? {
         if !dir.join(file).is_file() {
             return Err(io::Error::other(format!(
-                "个人资料不完整，缺少 personal/{file}。请参考 example/{file} 补齐。"
+                "个人资料不完整，缺少 personal/{file}。请参考 example/{file} 补齐。隐藏栏目请在 profile.typ 中调整 sections，保留文件。"
             )));
         }
     }
@@ -50,38 +83,4 @@ pub fn present(root: &Path) -> io::Result<bool> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn init_creates_one_set_and_preserves_edits() -> io::Result<()> {
-        let root = std::env::temp_dir().join(format!("resume-init-{}", std::process::id()));
-        fs::create_dir(&root)?;
-        assert!(!present(&root)?);
-        fs::create_dir(root.join("example"))?;
-        for name in examples()? {
-            fs::copy(
-                crate::root().join("example").join(name),
-                root.join("example").join(name),
-            )?;
-        }
-        initialize(&root)?;
-        assert!(present(&root)?);
-        for name in examples()? {
-            assert_eq!(
-                fs::read(root.join("personal").join(name))?,
-                fs::read(root.join("example").join(name))?
-            );
-        }
-        let profile = root.join("personal/profile.typ");
-        fs::write(&profile, "edited")?;
-        assert_eq!(
-            initialize(&root).unwrap_err().kind(),
-            io::ErrorKind::AlreadyExists
-        );
-        assert_eq!(fs::read_to_string(&profile)?, "edited");
-        fs::remove_file(profile)?;
-        assert!(present(&root).is_err());
-        fs::remove_dir_all(root)
-    }
-}
+mod tests;

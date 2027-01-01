@@ -86,9 +86,24 @@
   // 略收紧中英文之间的空格，给缩进留出空间。
   show list: set text(spacing: 90%)
   show list: set block(above: spacing.list-above, below: spacing.list-below)
-  if one-page {
+  let report = sys.inputs.at("layout-report", default: "false") == "true"
+  if one-page or report {
     context {
-      assert(counter(page).final().first() == 1, message: "内容超过一页 A4，请调整文字或间距，或设置 one-page: false。")
+      let pages = counter(page).final().first()
+      let mode = if compact { "紧凑" } else { "宽松" }
+      let info = str(pages) + " 页 A4，正文 " + repr(size) + "，" + mode + "排版"
+      if report { [#metadata(info)<resume-layout>] }
+      if one-page {
+        let hint = if not compact {
+          "可改用 compact: true，或调整 body-size。"
+        } else if text.size > default-size {
+          "可移除多余示例，或尝试 body-size: " + repr(default-size) + "。"
+        } else {
+          "请先检查重复内容和换行，或调整 body-size。"
+        }
+        assert(pages == 1, message: "内容超过一页 A4，当前共 " + info + "。" + hint
+          + "允许分页时请在 profile.typ 的 profile 中设置 one-page: false。")
+      }
     }
   }
   identity(name, role, contacts, avatar, summary)

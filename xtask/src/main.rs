@@ -1,5 +1,7 @@
 mod compiler;
+mod doctor;
 mod document;
+mod help;
 mod personal;
 mod release;
 mod update;
@@ -11,13 +13,6 @@ use std::{
     process::{Command, ExitCode},
 };
 
-const HELP: &str = "cargo xtask init                        初始化个人资料，保留已有目录
-cargo xtask update [--check]            同步公开模板，--check 只查看变更
-cargo xtask [build|watch|png] [文件.typ]  默认编译 personal/，没有个人资料时使用 example/
-cargo xtask check | test | release      检查、测试或导出当前简历
-cargo xtask package                     仅打包公开模板和示例
-cargo xtask tools                       显示 Typst 版本";
-
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -25,9 +20,17 @@ fn root() -> &'static Path {
 }
 
 fn run(cmd: &mut Command) -> io::Result<()> {
-    let status = cmd.current_dir(root()).status()?;
+    let program = cmd.get_program().to_string_lossy().into_owned();
+    let status = cmd.current_dir(root()).status().map_err(|err| {
+        io::Error::new(
+            err.kind(),
+            format!("无法运行 {program}，请用 cargo xtask doctor 检查环境。{err}"),
+        )
+    })?;
     if !status.success() {
-        return Err(io::Error::other(format!("{cmd:?} 退出，{status}")));
+        return Err(io::Error::other(format!(
+            "{program} 未正常完成（{status}）"
+        )));
     }
     Ok(())
 }
@@ -65,14 +68,18 @@ fn dispatch() -> io::Result<()> {
     let task = args.next().unwrap_or_else(|| "build".into());
     let input = args.next();
     if args.next().is_some() {
-        return Err(io::Error::other(HELP));
+        return Err(help::invalid(&task));
     }
     match (task.as_str(), input.as_deref()) {
+        ("help" | "--help" | "-h", name) => help::show(name),
+        (name, Some("-h" | "--help")) => help::show(Some(name)),
+        ("doctor", None) => doctor::run(),
+        ("update", None | Some("--check")) => update::run(input.is_some()),
+        ("init", None | Some("--full")) => personal::init(input.is_some()),
+        (name, Some(arg)) if arg.starts_with('-') => Err(help::invalid(name)),
         ("build", file) => Document::select(file)?.render(Format::Pdf, false),
         ("watch", file) => Document::select(file)?.render(Format::Pdf, true),
         ("png", file) => Document::select(file)?.render(Format::Png, false),
-        ("update", None | Some("--check")) => update::run(input.is_some()),
-        ("init", None) => personal::init(),
         ("check", None) => {
             let document = Document::select(None)?;
             check()?;
@@ -82,14 +89,12 @@ fn dispatch() -> io::Result<()> {
         ("package", None) => release::publish(Document::Example),
         ("release", None) => {
             let document = Document::select(None)?;
-            check()?;
+            if document == Document::Example {
+                check()?;
+            }
             release::publish(document)
         }
         ("tools", None) => run(Command::new(compiler::executable()?).arg("--version")),
-        ("help" | "--help" | "-h", None) => {
-            println!("{HELP}");
-            Ok(())
-        }
-        _ => Err(io::Error::other(HELP)),
+        _ => Err(help::invalid(&task)),
     }
 }
