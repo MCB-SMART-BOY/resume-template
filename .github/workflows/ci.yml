@@ -76,7 +76,10 @@ jobs:
             echo "$checksum  $archive" | sha256sum -c -
           fi
           if [[ "$RUNNER_OS" == Windows ]]; then
-            unzip -q "$archive"
+            ARCHIVE="$archive" pwsh -NoProfile -NonInteractive -Command '
+              $ErrorActionPreference = "Stop"
+              Expand-Archive -LiteralPath $env:ARCHIVE -DestinationPath .
+            '
             cp "typst-$platform/typst.exe" bin/
           else
             tar -xf "$archive"
@@ -95,7 +98,14 @@ jobs:
           cargo xtask package
           archive=target/dist/resume-template-typst.zip
           mkdir -p target/smoke
-          unzip -q "$archive" -d target/smoke
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            ARCHIVE="$archive" pwsh -NoProfile -NonInteractive -Command '
+              $ErrorActionPreference = "Stop"
+              Expand-Archive -LiteralPath $env:ARCHIVE -DestinationPath target/smoke
+            '
+          else
+            unzip -q "$archive" -d target/smoke
+          fi
           sample=target/smoke/resume-template
           test ! -e "$sample/.github"
           test ! -e "$sample/personal"
