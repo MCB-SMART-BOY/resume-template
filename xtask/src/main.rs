@@ -4,6 +4,8 @@ mod document;
 mod help;
 mod personal;
 mod release;
+mod review;
+mod staged;
 mod update;
 
 use document::{Document, Format};
@@ -74,6 +76,8 @@ fn dispatch() -> io::Result<()> {
         ("help" | "--help" | "-h", name) => help::show(name),
         (name, Some("-h" | "--help")) => help::show(Some(name)),
         ("doctor", None) => doctor::run(),
+        ("review", None) => review::run(),
+        ("agents", None | Some("--check")) => update::agents::run(input.is_some()),
         ("update", None | Some("--check")) => update::run(input.is_some()),
         ("init", None | Some("--full")) => personal::init(input.is_some()),
         (name, Some(arg)) if arg.starts_with('-') => Err(help::invalid(name)),

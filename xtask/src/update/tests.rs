@@ -2,7 +2,7 @@ use super::git::run as git;
 use super::*;
 use resume_bundle::manifest::README;
 
-fn commit(dir: &Path) -> io::Result<()> {
+pub(super) fn commit(dir: &Path) -> io::Result<()> {
     git(dir, &["add", "-f", "."])?;
     git(
         dir,
@@ -55,6 +55,7 @@ fn update_checks_conflicts_and_only_changes_template_files() -> io::Result<()> {
         "resume.pdf",
         "template.pdf",
         "theme/local.typ",
+        "AGENTS.md",
     ];
     for path in personal {
         fs::write(src.join(path), "unlisted")?;

@@ -1,12 +1,9 @@
 use crate::{
     document::{Document, Format},
     root,
+    staged::Staged,
 };
-use std::{
-    fs, io,
-    io::Write,
-    path::{Path, PathBuf},
-};
+use std::{fs, io, io::Write, path::Path};
 
 pub fn publish(document: Document) -> io::Result<()> {
     let pdf = document.compile(Format::Pdf)?;
@@ -44,55 +41,6 @@ fn save(root: &Path, document: &Document, pdf: &[u8], png: &[u8]) -> io::Result<
         output.install()?;
     }
     Ok(())
-}
-
-struct Staged {
-    target: PathBuf,
-    temp: Option<PathBuf>,
-}
-
-impl Staged {
-    fn new(target: PathBuf) -> io::Result<Self> {
-        match target.symlink_metadata() {
-            Ok(info) if !info.is_file() => {
-                return Err(io::Error::other(format!(
-                    "成品路径不是普通文件 {}",
-                    target.display()
-                )));
-            }
-            Ok(_) => {}
-            Err(err) if err.kind() == io::ErrorKind::NotFound => {}
-            Err(err) => return Err(err),
-        }
-        Ok(Self { target, temp: None })
-    }
-
-    fn write(&mut self, write: impl FnOnce(&mut fs::File) -> io::Result<()>) -> io::Result<()> {
-        let temp = self
-            .target
-            .with_added_extension(format!("{}.tmp", std::process::id()));
-        let mut file = fs::File::create_new(&temp)?;
-        self.temp = Some(temp);
-        write(&mut file)?;
-        file.sync_all()
-    }
-
-    fn install(mut self) -> io::Result<()> {
-        if let Some(temp) = &self.temp {
-            fs::rename(temp, &self.target)?;
-            self.temp = None;
-        }
-        println!("{}", self.target.display());
-        Ok(())
-    }
-}
-
-impl Drop for Staged {
-    fn drop(&mut self) {
-        if let Some(temp) = &self.temp {
-            let _ = fs::remove_file(temp);
-        }
-    }
 }
 
 #[cfg(test)]

@@ -15,7 +15,7 @@ fn help_is_available_before_installing_typst() {
     let overview = String::from_utf8(xtask(&["--help"]).stdout).unwrap();
     for task in [
         "init", "watch", "build", "png", "release", "update", "doctor", "tools", "package",
-        "check", "test",
+        "check", "test", "review", "agents",
     ] {
         let prefix = format!("cargo xtask {task}");
         assert!(overview.contains(&prefix), "{task}");
@@ -35,6 +35,8 @@ fn invalid_flags_are_not_treated_as_source_names() {
     for args in [
         ["watch", "--typo"],
         ["init", "--typo"],
+        ["agents", "--force"],
+        ["review", "--typo"],
         ["update", "--typo"],
     ] {
         let result = xtask(&args);

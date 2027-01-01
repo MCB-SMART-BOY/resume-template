@@ -1,3 +1,4 @@
+pub(crate) mod agents;
 mod git;
 
 use crate::root;
@@ -8,10 +9,14 @@ use std::{collections::BTreeSet, env, fs, io, path::Path};
 const UPSTREAM: &str = "https://github.com/MCB-SMART-BOY/resume-template.git";
 
 pub fn run(check: bool) -> io::Result<()> {
+    with_repo(|repo| sync(root(), repo, UPSTREAM, FILES, check))
+}
+
+fn with_repo(action: impl FnOnce(&Path) -> io::Result<()>) -> io::Result<()> {
     let repo = env::temp_dir().join(format!("resume-template-update-{}", std::process::id()));
     fs::create_dir(&repo)?;
     // 只在临时仓库中接收上游对象，不给个人仓库添加远端、分支或提交。
-    let result = sync(root(), &repo, UPSTREAM, FILES, check);
+    let result = action(&repo);
     let cleanup = fs::remove_dir_all(repo);
     result.and(cleanup)
 }

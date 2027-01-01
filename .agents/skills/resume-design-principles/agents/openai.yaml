@@ -1,0 +1,4 @@
+interface:
+  display_name: "简历取舍"
+  short_description: "处理一页限制、阅读体验、证据强度和隐私之间的冲突，说明取舍理由"
+  default_prompt: "请使用 $resume-design-principles 判断哪些信息必须保留，以及怎样在现有版式中突出我的贡献。"

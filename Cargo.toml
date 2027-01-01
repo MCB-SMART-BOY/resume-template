@@ -3,13 +3,14 @@ members = ["xtask", "crates/bundle"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "MIT"
 publish = false
 
 [workspace.dependencies]
 resume-bundle = { path = "crates/bundle" }
+sha2 = "0.11"
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [workspace.lints.rust]

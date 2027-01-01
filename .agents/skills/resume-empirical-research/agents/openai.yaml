@@ -1,0 +1,4 @@
+interface:
+  display_name: "简历实证"
+  short_description: "用原始材料、试排和可重复的检查验证改写、版式与模板更新"
+  default_prompt: "请使用 $resume-empirical-research 核对当前简历的事实和排版，指出仍缺证据的结论，先只在对话中反馈。"

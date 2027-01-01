@@ -1,3 +1,4 @@
+pub mod agents;
 pub mod manifest;
 
 use manifest::{FILES, PREVIEW, README, regular_file, sources};
@@ -31,13 +32,17 @@ cargo xtask watch
 
 首次运行需要联网下载依赖。找不到 Typst 时会通过 Cargo 安装，也可提前安装 [Typst CLI](https://github.com/typst/typst/releases) 0.15.x。
 
+## 用智能体协助
+
+在支持项目指令的工具中打开本目录，直接说“请读 AGENTS.md，根据这些材料写一页简历。缺失的事实留给我确认”。[项目入口](./AGENTS.md)提供取舍、目标和验证三项技能。无需全局安装。只想自己填写可跳过。
+
 ## 填写与导出
 
 打开 `resume.pdf`，把 `personal/profile.typ` 里的「八爪猫」改成你的姓名。参照 [example/](./example/) 逐项替换虚构内容。证件照可放在 `personal/photo.jpg`，添加或移除后请重启监听。
 
-按 `Ctrl+C` 停止。运行 `cargo xtask release` 生成个人 PDF 和首页预览。遇到问题可运行 `cargo xtask doctor` 检查环境和排版。
+按 `Ctrl+C` 停止。用 `cargo xtask review` 查找残留示例并试排。运行 `cargo xtask release` 生成个人 PDF 和首页预览。遇到问题可运行 `cargo xtask doctor` 检查环境和排版。
 
-个人资料和成品默认由 Git 忽略，请另行备份。安装 Git 后运行 `cargo xtask update --check` 查看可用更新，`cargo xtask update` 仅同步模板。
+个人资料和成品默认由 Git 忽略，请另行备份。安装 Git 后运行 `cargo xtask update --check` 查看可用更新，`cargo xtask update` 仅同步模板。需要更新技能时另运行 `cargo xtask agents`，发现自定义文件时会停止。
 
 [填写示例、版式设置与常见问题](https://github.com/MCB-SMART-BOY/resume-template#readme)
 
@@ -57,6 +62,14 @@ pub fn write_zip(root: &Path, dest: impl Write + Seek, pdf: &[u8], png: &[u8]) -
             SimpleFileOptions::default(),
         )?;
         io::copy(&mut input, &mut zip)?;
+    }
+    // 独立核验入口和技能。即使在个人仓库打包，也不会收录自定义指令。
+    for (file, data) in agents::verified(root)? {
+        zip.start_file(
+            format!("resume-template/{file}"),
+            SimpleFileOptions::default(),
+        )?;
+        zip.write_all(&data)?;
     }
     for (file, data) in [
         (README, PACKAGE_README.as_bytes()),

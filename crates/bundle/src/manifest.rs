@@ -90,6 +90,9 @@ fn private_or_ambiguous_paths_are_never_allowed() {
     for file in [
         "personal/profile.typ",
         "personal/photo.jpg",
+        "AGENTS.md",
+        ".agents/skills/resume-test/SKILL.md",
+        ".github/workflows/ci.yml",
         "resume.png",
         "resume.pdf",
         "template.pdf",

@@ -1,0 +1,4 @@
+interface:
+  display_name: "简历目标"
+  short_description: "按升学、求职或维护目标明确可验收的结果，保留用户已有约束"
+  default_prompt: "请使用 $resume-project-goals 结合现有简历和目标，说明什么结果可以交付，哪些部分不能退化。"

@@ -31,6 +31,11 @@ const GROUPS: &[(&str, &[Topic])] = &[
         "导出简历",
         &[
             Topic {
+                usage: "review",
+                brief: "试排个人简历，定位可能残留的示例",
+                detail: "只读检查已安装的 Typst 和 personal/，列出疑似示例的文件和行号。\n请人工核实命中项。检查不会替你判断经历真伪或生成成品。",
+            },
+            Topic {
                 usage: "build [file.typ]",
                 brief: "导出 PDF，省略命令时默认执行",
                 detail: "优先编译 personal/ 到 resume.pdf。没有个人目录时导出 template.pdf。\n显式指定 template.typ 会编译公开示例。资料文件无需单独编译。",
@@ -49,11 +54,18 @@ const GROUPS: &[(&str, &[Topic])] = &[
     ),
     (
         "同步模板",
-        &[Topic {
-            usage: "update [--check]",
-            brief: "从 GitHub 同步模板，保留个人资料",
-            detail: "先用 cargo xtask update --check 查看变化，再运行 cargo xtask update。\n保留 personal/、README.md、resume.pdf 和 resume.png。不会提交或推送。",
-        }],
+        &[
+            Topic {
+                usage: "update [--check]",
+                brief: "从 GitHub 同步模板，保留个人资料",
+                detail: "先用 cargo xtask update --check 查看变化，再运行 cargo xtask update。\n保留 personal/、README.md、resume.pdf 和 resume.png。不会提交或推送。\n智能体文件独立管理，需同步时另用 cargo xtask agents。",
+            },
+            Topic {
+                usage: "agents [--check]",
+                brief: "检查或安装项目内的智能体技能",
+                detail: "使用 --check 离线核对公开版指纹。安装时从上游读取已登记的技能。\n发现自定义文件时停止，不会覆盖。此操作不会修改全局配置。",
+            },
+        ],
     ),
     (
         "维护模板",

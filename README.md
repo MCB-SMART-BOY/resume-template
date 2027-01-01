@@ -2,7 +2,7 @@
 
 一页 A4，浅色方格纸，内置 Maple Mono、思源字体和图标。保存即预览，导出前自动检查页数，更新模板时保留个人资料。
 
-[下载模板 v0.1.0](https://github.com/MCB-SMART-BOY/resume-template/releases/download/v0.1.0/resume-template-typst-v0.1.0.zip)　·　[查看 PDF](./template.pdf)　·　[快速开始](#快速开始)
+[下载模板 v0.1.1](https://github.com/MCB-SMART-BOY/resume-template/releases/download/v0.1.1/resume-template-typst-v0.1.1.zip)　·　[查看 PDF](./template.pdf)　·　[快速开始](#快速开始)　·　[交给智能体](#交给智能体)
 
 [![中文简历整页预览，点击打开示例 PDF](./assets/resume-preview.png)](./template.pdf)
 
@@ -38,6 +38,16 @@ typst compile --root . --ignore-system-fonts --font-path assets/fonts --input pe
 ```
 
 </details>
+
+## 交给智能体
+
+用支持项目指令的智能体打开解压目录，粘贴下面这句话，再附上你的资料。无需安装全局技能或额外配置服务。
+
+> 请读 AGENTS.md。根据这些材料做一页中文简历，用于研究生面试。保留我的真实贡献，缺失的事实集中问我。检查示例残留和排版，最后只在本地导出 PDF。
+
+已经有简历时也可以说「从面试官角度，给我三条最值得改的建议，只点评，先别动文件」。
+
+[AGENTS.md](./AGENTS.md) 负责引导，三个[项目技能](./.agents/skills/)按需处理取舍、目标和验证。`cargo xtask review` 在本地试排个人简历，按文件和行号提示可能沿用的示例。命中时返回非零，请自己核实，正常导出仍可用。材料交给智能体前请确认所用客户端的数据处理方式。
 
 ## 填写简历
 
@@ -160,6 +170,8 @@ cargo xtask release
 
 第一条只查看变化。第二条从 [main](https://github.com/MCB-SMART-BOY/resume-template/tree/main) 同步源码、字体和公开示例，保留 `personal/`、`README.md`、`resume.pdf`、`resume.png` 和自定义公开预览图。最后一条重新生成个人成品。更新不会自动提交或推送。
 
+**智能体文件独立更新。** 新版 ZIP 和克隆的源码已包含技能。v0.1.0 用户先运行上面的模板更新命令。确认要安装或更新项目指令时运行 `cargo xtask agents`，用 `cargo xtask agents --check` 离线核对。只处理公开清单中的入口和技能，保留其他技能。遇到同名自定义文件会停止。GitHub Actions 只在公开仓库维护。
+
 <details>
 <summary>如何备份到自己的私有仓库？</summary>
 
@@ -224,6 +236,17 @@ git add -f -- personal/photo.jpg
 没有 `personal/` 时，`release` 会执行完整检查并生成公开 PDF、预览图和 ZIP。工程检查与测试需要 Git。分享模板请使用 `package` 生成的 ZIP，包中使用独立说明和虚构示例。
 
 [template.typ](./template.typ) 选择资料，[resume.typ](./resume.typ) 导出组件，[theme/](./theme/) 负责排版。增删公共源码时更新[文件清单](./crates/bundle/files.txt)。示例中由 `// region full` 和 `// endregion full` 围出的条目仅在完整起稿中保留。
+
+</details>
+
+<details>
+<summary>三平台测试和 GitHub Release 怎样运行？</summary>
+
+[GitHub Actions](https://github.com/MCB-SMART-BOY/resume-template/actions/workflows/ci.yml) 在推送 `main`、向 `main` 提交拉取请求、推送版本标签或手动触发时运行。Linux、Windows 和 macOS 各自用 Rust stable 和经 SHA-256 校验的 Typst 0.15.1 检查代码、技能、排版与更新逻辑，并解压 ZIP 实测起稿和导出。
+
+维护者修改项目技能后，核对入口与各技能文件，只用审核过的公开内容更新 [SHA-256 清单](./crates/bundle/agents.sha256)。本地先运行 `cargo xtask agents --check`、`cargo xtask check` 和 `cargo xtask package`。
+
+发布前同步修改工作区版本、`Cargo.lock` 和首页下载链接。等 `main` 对应提交的三平台测试全部通过，再向公开仓库推送与版本一致的 `vX.Y.Z` 标签。标签运行会重新测试，确认提交属于 `main`。通过后由独立的发布任务上传已实测的 `resume-template-typst-vX.Y.Z.zip` 并核对摘要。普通提交、拉取请求和手动运行没有发布权限。
 
 </details>
 
