@@ -40,12 +40,16 @@
   })
 }
 
-#let section(title, english, ..args) = {
+#let section(title, english, aside: none, ..args) = {
   heading(level: 2, {
     title
     if english != none {
       h(10pt)
       text(size: small-size, weight: "regular", tracking: 0.75pt, fill: muted, english)
+    }
+    if aside != none {
+      h(1fr)
+      text(size: default-size, weight: "regular", fill: muted, tracking: 0pt, aside)
     }
   })
   if args.pos().len() > 0 {
@@ -98,20 +102,25 @@
 )
 
 #let details(..items) = rows(items.pos(), lead-cell)
-#let skills(..items) = rows(items.pos(), lead-cell.with(y: 0.165em))
+#let skills(..items) = rows(items.pos(), lead-cell.with(y: 0.085em))
 
 // 项目贡献使用 Typst 描述列表，长句换行时短标题始终对齐第一行。
 #let contributions(it) = {
   set text(spacing: 80%)
+  // 贡献标签用常规字重，正文里的成果仍按 strong 突出。
+  let topic(body) = {
+    show strong: it => text(font: sans, fill: indigo, weight: "regular", it.body)
+    lead-cell(body)
+  }
   let items = it.children.map(item => (item.term, item.description))
   block(
-    above: 0.45mm, below: 2.25mm,
-    rows(items, lead-cell, align: top, row-gutter: 0.4mm),
+    above: 0.45mm, below: 2.5mm,
+    rows(items, topic, align: top, row-gutter: 0.4mm),
   )
 }
 
 // 日期可省略，也兼容旧版 entry("项目", "日期", tech: (...))。
-#let entry(title: none, intro: none, date: none, tech: (), ..args) = {
+#let entry(title: none, subtitle: none, role: none, intro: none, date: none, tech: (), ..args) = {
   let rest = args.pos()
   if title == none {
     title = rest.remove(0)
@@ -132,8 +141,16 @@
   } else { title }
   heading(level: 3, {
     label
+    if subtitle != none {
+      h(0.5em)
+      text(size: 0.9em, weight: "regular", fill: muted, [·#h(0.5em)#subtitle])
+    }
+    if role != none or date != none { h(1fr) }
+    if role != none {
+      text(size: 0.875em, weight: "regular", fill: ink, role)
+      if date != none { h(0.85em) }
+    }
     if date != none {
-      h(1fr)
       text(font: date-font, weight: "regular", size: small-size, fill: muted, date)
     }
   })

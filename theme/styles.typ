@@ -31,7 +31,7 @@
 #let small-size = 7.5pt
 #let name-size = 16.5pt
 #let section-size = 11pt
-#let entry-size = 9.25pt
+#let entry-size = 9.75pt
 
 // 页首摘要、教育、技能和项目贡献使用相同的缩进和标签列。
 #let margins = 7.5mm

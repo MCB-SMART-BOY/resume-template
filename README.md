@@ -20,8 +20,8 @@ personal/
 ├── profile.typ      姓名、联系方式和页首摘要
 ├── education.typ    教育背景
 ├── skills.typ       技术能力
-├── projects.typ     项目与开源经历
-├── awards.typ       奖项与竞赛
+├── projects.typ     开源项目与工程实践
+├── awards.typ       竞赛与荣誉
 └── photo.jpg        证件照（可选）
 ```
 
@@ -38,22 +38,31 @@ cargo xtask update
 <details>
 <summary>如何调整版式和突出项目成果</summary>
 
-在 `personal/profile.typ` 的 `profile` 中按需添加字段。五个栏目文件都要保留，调整 `sections` 即可排序或隐藏栏目。
+在 `personal/profile.typ` 的 `profile` 中调整字号和栏目顺序。保留五个资料文件，修改 `sections` 即可排序或隐藏栏目。
 
 ```typst
-sections: ("education", "projects", "skills", "awards"),
-body-size: 9pt,      // 默认 8.25pt
+sections: ("education", "skills", "projects", "awards"),
+body-size: 8.5pt,    // 示例字号，省略时紧凑版用 8.25pt
 grid-paper: false,   // 关闭方格纸
 one-page: false,     // 允许分页
 ```
 
 页首摘要、教育背景、技术能力和项目贡献共用两列。短标题建议用四个汉字，模板自动添加直角引号和全角冒号。前三栏只填标题文字，如 `[技术方向]`、`[主修课程]`。
 
-在 [项目示例](./example/projects.typ) 的 `#entry` 中，`title` 是项目标题，`intro` 是简介。带短标题的贡献用 Typst 描述列表。
+在 [教育背景](./example/education.typ) 中，用 `#section` 的 `aside` 把学校、专业和在读时间放在标题右侧。
+
+[项目经历](./example/projects.typ) 可以按主题分组。项目名和简介左对齐，`subtitle` 补充项目说明，`role` 把身份放在右侧。这两个字段都可省略。
 
 ```typst
-/ 事件去重: 为 Webhook 过滤重复投递，定期补采遗漏事件。
-/ 断线恢复: 重连后先补齐缺失的消息，再接收实时推送。
+#entry(
+  title: [OctoScope],
+  subtitle: [开源活动观测台],
+  role: [项目负责人],
+  intro: [为开源社区开发跨仓库协作看板。],
+)[
+  / 事件去重: 过滤 Webhook 的重复投递，定期补采遗漏事件。
+  / 断线恢复: 重连后先补齐缺失的消息，再接收实时推送。
+]
 ```
 
 描述列表中的半角冒号用于分隔标题和正文。旧写法 `- #lead[事件去重]正文` 仍可用，改成 `/ 事件去重: 正文` 即可去掉圆点并对齐。

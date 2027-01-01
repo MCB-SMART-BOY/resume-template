@@ -1,6 +1,6 @@
 #import "/resume.typ": section, skills
 
-#section("技术能力", "SKILLSETS")[
+#section("技术能力", "SKILLS")[
   #skills(
     ([核心语言], [用 Rust、Go 编写网络服务与命令行工具，用 TypeScript 开发交互界面，用 Python 处理观测数据。]),
     ([后端开发], [基于 Tokio、Axum 与 PostgreSQL 构建 REST API，通过幂等键和事务处理并发写入与重复请求。]),

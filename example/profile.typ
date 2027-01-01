@@ -3,6 +3,7 @@
 // 示例人物、项目和成果均为虚构。
 #let profile = (
   name: "八爪猫",
+  body-size: 8.5pt,
   contacts: (
     contact("phone", "(+00) 888-8888"),
     contact("email", "octocat@example.com"),

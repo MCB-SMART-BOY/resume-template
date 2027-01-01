@@ -1,6 +1,6 @@
 #import "/resume.typ": section, awards, result
 
-#section("奖项与竞赛", "AWARDS")[
+#section("竞赛与荣誉", "HONORS & AWARDS")[
   #awards(
     ("2010 年", [八爪科技大学 #result[优秀学生开发者]]),
     ("2011 年", [海洋数据可视化竞赛 #result[一等奖]]),

@@ -12,6 +12,7 @@
 #show regex("[「」：:]"): it => [#metadata(it.text)<lead-punctuation>#it]
 #show: resume.with(
   name: "八爪猫",
+  body-size: 8.5pt,
   role: "开源平台工程师 / 深海全栈开发 / 八触手协作",
   // 新写法只填标题，旧版手写的全角或半角冒号也应只排一次。
   summary: (
@@ -41,10 +42,12 @@
 
 #metadata(0)<legacy-end>
 
-// 用实际排版位置检查各栏的缩进，避免只验证能否编译。
+// 行尾加零宽盒，避免排版引擎将末尾的坐标标记移到下一行。
 #section([#metadata(0)<section-start>项目经历], none)[
   #entry(
-    title: [#metadata(0)<title-start>观测台],
+    title: [#metadata(0)<title-start>观测台#metadata(0)<title-end>],
+    subtitle: [#metadata(0)<subtitle-start>开源活动分析],
+    role: [#metadata(0)<role-start>项目负责人#metadata(0)<role-end>#box(width: 0pt)],
     intro: [#metadata(0)<intro-start>汇总各站点的观测记录。],
   )[
     / #metadata(0)<point-start>历史查询: #metadata(0)<point-text>按#metadata(0)<first-line>站点查询历史记录。#linebreak()按#metadata(0)<continuation>日期筛选。
@@ -56,9 +59,17 @@
     + #metadata(0)<step-start>先选择站点。
     + #metadata(0)<step-next>再导出记录。
   ]
+
+  #entry(
+    title: ([海洋观测站], [数据组]),
+    role: [#metadata(0)<dated-role>实习生],
+    date: [#metadata(0)<date-start>2011.06 – 2011.09#metadata(0)<date-end>#box(width: 0pt)],
+  )
 ]
 
-#section("教育背景", none)[
+#section([教育背景#metadata(0)<education-title>], "EDUCATION",
+  aside: [#metadata(0)<education-aside>软件工程本科#h(1em)2008.02 – 2012.06#metadata(0)<education-end>#box(width: 0pt)],
+)[
   #details(
     ([#metadata(0)<course-label>主修课程], [#metadata(0)<course-start>数据库系统]),
     ([#metadata(0)<practice-label>课外实践:], [#metadata(0)<practice-start>维护开源工具。]),
@@ -81,7 +92,19 @@
   let y(label) = query(label).first().location().position().y
   // 这份长文档省略头像，摘要底纹一直延伸到右页边距。
   let end = x(<contact-start>) + measure(last-contact).width
-  assert(calc.abs(end - (page.width - page.margin.length)) < 0.01pt)
+  let right-edge = page.width - page.margin.length
+  assert(calc.abs(end - right-edge) < 0.01pt)
+  // 项目说明紧跟标题，身份和日期共用右侧，教育信息也对齐右页边距。
+  for (start, next) in (
+    (<title-end>, <subtitle-start>), (<subtitle-start>, <role-start>),
+    (<dated-role>, <date-start>), (<education-title>, <education-aside>),
+  ) {
+    assert(x(start) < x(next))
+    assert.eq(y(start), y(next))
+  }
+  for mark in (<role-end>, <date-end>, <education-end>) {
+    assert(calc.abs(x(mark) - right-edge) < 0.01pt)
+  }
   for label in (
     <summary-label>, <result-label>, <course-label>, <practice-label>,
     <point-start>, <next-start>, <long-label>,
@@ -119,7 +142,7 @@
   let colon = colons.last()
   assert.eq(colon.y, y(<long-label>))
   assert(colon.x < x(<long-start>))
-  assert.eq(query(heading.where(level: 3)).len(), 13)
+  assert.eq(query(heading.where(level: 3)).len(), 14)
   assert.eq(query(link).len(), 2)
   // 旧版项目每项两处重点、三项成果及九个短标题。
   assert.eq(query(strong).len(), 12 * 2 + 3 + 9)
